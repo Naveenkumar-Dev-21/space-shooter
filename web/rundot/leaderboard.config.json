@@ -1,0 +1,42 @@
+{
+  "requiresToken": false,
+  "scoreOrder": "highest",
+  "minScore": 0,
+  "maxScore": 999999999,
+  "minDurationSec": 10,
+  "maxDurationSec": 7200,
+  "modes": {
+    "whiteout": {
+      "displayName": "Whiteout"
+    },
+    "pantheon": {
+      "displayName": "Pantheon"
+    },
+    "daily": {
+      "displayName": "Daily Storm"
+    },
+    "campaign": {
+      "displayName": "Campaign"
+    },
+    "survival": {
+      "displayName": "Survival"
+    },
+    "bossrush": {
+      "displayName": "Boss Rush"
+    }
+  },
+  "periods": {
+    "alltime": {
+      "displayName": "All Time",
+      "type": "alltime"
+    },
+    "daily": {
+      "displayName": "Today",
+      "type": "daily"
+    },
+    "weekly": {
+      "displayName": "This Week",
+      "type": "weekly"
+    }
+  }
+}

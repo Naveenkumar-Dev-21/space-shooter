@@ -1,0 +1,198 @@
+// Sound effects with per-sound rate limiting and stereo pan, music crossfades, lazily-loaded tracks,
+// and a synthesized boss siren (WebAudio).
+import Phaser from "phaser";
+import { save } from "./save";
+
+type Sfx = [string[], number, number]; // files, volume, min interval
+export const SFX: Record<string, Sfx> = {
+  shoot_pulse: [["laserSmall_000", "laserSmall_001"], 0.16, 0.07],
+  shoot_plasma: [["laserLarge_000", "laserLarge_002"], 0.22, 0.1],
+  shoot_scatter: [["laserRetro_002", "laserRetro_000"], 0.2, 0.1],
+  enemy_shoot: [["laserSmall_002", "laserSmall_003"], 0.12, 0.08],
+  enemy_heavy: [["laserRetro_004"], 0.26, 0.12],
+  sniper: [["laserLarge_002"], 0.45, 0.1],
+  missile: [["thrusterFire_000"], 0.3, 0.08],
+  hit: [["impactMetal_light_000", "impactMetal_light_002", "impactPlate_light_001"], 0.15, 0.05],
+  armor: [["impactMetal_000", "impactMetal_002"], 0.2, 0.08],
+  explode_small: [["explosionCrunch_000", "explosionCrunch_001", "explosionCrunch_002"], 0.36, 0.05],
+  explode_big: [["explosionCrunch_003", "explosionCrunch_004", "lowFrequency_explosion_000"], 0.55, 0.1],
+  explode_huge: [["lowFrequency_explosion_001"], 0.85, 0.2],
+  rock: [["impactMining_002"], 0.3, 0.06],
+  player_hit: [["impactGlass_light_001", "forceField_001"], 0.5, 0.15],
+  shield_down: [["forceField_002"], 0.55, 0.5],
+  dash: [["thrusterFire_003"], 0.4, 0.1],
+  pickup: [["confirmation_002"], 0.5, 0.05],
+  powerup: [["maximize_006"], 0.55, 0.05],
+  bomb: [["lowFrequency_explosion_000"], 0.95, 0.3],
+  laser_charge: [["computerNoise_000"], 0.35, 0.3],
+  beam: [["forceField_000"], 0.5, 0.4],
+  teleport: [["glitch_004"], 0.4, 0.1],
+  ui_move: [["click_002"], 0.35, 0.03],
+  ui_select: [["select_002"], 0.45, 0.05],
+  ui_back: [["back_002"], 0.45, 0.05],
+  ui_toggle: [["toggle_002"], 0.45, 0.03],
+  ui_error: [["error_004"], 0.45, 0.1],
+  wave: [["confirmation_004"], 0.45, 0.3],
+  spawn: [["doorOpen_000"], 0.28, 0.3],
+  snow: [["impactGlass_light_001"], 0.3, 0.05],
+  gift: [["maximize_006", "confirmation_004"], 0.55, 0.1],
+  voice_go: [["voice/go"], 0.75, 1],
+  voice_ready: [["voice/prepare_yourself"], 0.75, 1],
+  voice_powerup: [["voice/power_up"], 0.55, 1.5],
+  voice_upgrade: [["voice/upgrade"], 0.55, 1.5],
+  voice_levelup: [["voice/level_up"], 0.55, 1.5],
+  voice_gameover: [["voice/game_over"], 0.85, 2],
+  voice_victory: [["voice/mission_complete"], 0.85, 2],
+  voice_failed: [["voice/mission_failed"], 0.85, 2],
+  voice_highscore: [["voice/new_highscore"], 0.85, 2],
+  voice_fight: [["voice/fight"], 0.75, 2],
+  voice_final: [["voice/final_round"], 0.75, 2],
+  voice_congrats: [["voice/congratulations"], 0.75, 2],
+};
+
+export const MUSIC: Record<string, string> = {
+  title: "title",
+  level1: "level1",
+  level2: "level2",
+  boss: "level3",
+  ending: "ending",
+};
+
+export function sfxFiles(): string[] {
+  const s = new Set<string>();
+  for (const v of Object.values(SFX)) v[0].forEach((f) => s.add(f));
+  return [...s];
+}
+
+export class Audio {
+  private last = new Map<string, number>();
+  private time = 0;
+  private music_?: Phaser.Sound.BaseSound;
+  musicKey: string | null = null;
+  private pending: string | null | undefined = undefined;
+  private fadeOut = 0;
+  private fadeIn = 0;
+  private siren: AudioBuffer | null = null;
+
+  constructor(private scene: Phaser.Scene) {}
+
+  private get sm(): Phaser.Sound.BaseSoundManager {
+    return this.scene.sound;
+  }
+
+  sfxVol(): number {
+    return save.data.settings.sfx;
+  }
+
+  musicVol(): number {
+    return save.data.settings.music * 0.6;
+  }
+
+  play(key: string, vol = 1, pan?: number): void {
+    const e = SFX[key];
+    if (!e || this.sfxVol() <= 0) return;
+    if (this.time - (this.last.get(key) ?? -9) < e[2]) return;
+    this.last.set(key, this.time);
+    const file = "sfx_" + e[0][Math.floor(Math.random() * e[0].length)];
+    if (!this.scene.cache.audio.exists(file)) return;
+    try {
+      this.sm.play(file, { volume: e[1] * vol * this.sfxVol(), pan: pan === undefined ? 0 : (pan * 2 - 1) * 0.6 });
+    } catch {
+      /* audio locked until first touch */
+    }
+  }
+
+  playSiren(): void {
+    const sm = this.sm as Phaser.Sound.WebAudioSoundManager;
+    const ctx = sm.context;
+    if (!ctx || this.sfxVol() <= 0) return;
+    try {
+      if (!this.siren) {
+        const sr = ctx.sampleRate;
+        const dur = 2.4;
+        const buf = ctx.createBuffer(1, Math.floor(sr * dur), sr);
+        const d = buf.getChannelData(0);
+        let ph = 0;
+        for (let i = 0; i < d.length; i++) {
+          const t = i / sr;
+          const f = 520 + 260 * Math.sin(t * Math.PI * 2 * 0.85);
+          ph += (f / sr) * Math.PI * 2;
+          const env = Math.min(1, t * 8) * Math.min(1, (dur - t) * 4);
+          d[i] = (Math.sin(ph) * 0.5 + Math.sign(Math.sin(ph)) * 0.18) * env * 0.5;
+        }
+        this.siren = buf;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = this.siren;
+      const g = ctx.createGain();
+      g.gain.value = 0.35 * this.sfxVol();
+      src.connect(g);
+      g.connect(sm.destination);
+      src.start();
+    } catch {
+      /* ignore */
+    }
+  }
+
+  /** Switch music track with a crossfade. Tracks not loaded yet start as soon as they arrive. */
+  music(key: string | null): void {
+    if (key === this.musicKey) return;
+    this.musicKey = key;
+    this.pending = key;
+    this.fadeOut = this.music_ ? 0.35 : 0;
+  }
+
+  refreshVolume(): void {
+    const m = this.music_ as Phaser.Sound.WebAudioSound | undefined;
+    if (m) m.setVolume(this.musicVol());
+  }
+
+  update(dt: number): void {
+    this.time += dt;
+    const m = this.music_ as Phaser.Sound.WebAudioSound | undefined;
+    if (this.pending !== undefined) {
+      if (this.fadeOut > 0 && m) {
+        this.fadeOut -= dt;
+        m.setVolume(Math.max(0, this.fadeOut / 0.35) * this.musicVol());
+        return;
+      }
+      const key = this.pending;
+      const file = key ? "music_" + MUSIC[key] : null;
+      if (file && !this.scene.cache.audio.exists(file)) {
+        // stop the old track and wait for the new one to finish loading
+        if (m) {
+          m.stop();
+          m.destroy();
+          this.music_ = undefined;
+        }
+        return;
+      }
+      if (m) {
+        m.stop();
+        m.destroy();
+        this.music_ = undefined;
+      }
+      this.pending = undefined;
+      if (file) {
+        try {
+          const s = this.sm.add(file, { loop: true, volume: 0 }) as Phaser.Sound.WebAudioSound;
+          s.play();
+          this.music_ = s;
+          this.fadeIn = 0.8;
+        } catch {
+          /* ignore */
+        }
+      }
+      return;
+    }
+    if (this.fadeIn > 0 && m) {
+      this.fadeIn = Math.max(0, this.fadeIn - dt);
+      m.setVolume((1 - this.fadeIn / 0.8) * this.musicVol());
+    }
+  }
+
+  pauseAll(p: boolean): void {
+    if (p) this.sm.pauseAll();
+    else this.sm.resumeAll();
+  }
+}

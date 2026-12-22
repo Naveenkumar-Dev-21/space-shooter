@@ -1,0 +1,21 @@
+{
+  "name": "helix-vanguard-whiteout",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HELIX VANGUARD: WHITEOUT - transforming vertical shooter (Phaser 3 + TypeScript) for RUN.world",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@series-inc/rundot-game-sdk": "5.50.0",
+    "phaser": "3.90.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2",
+    "vite": "^6.3.5"
+  }
+}

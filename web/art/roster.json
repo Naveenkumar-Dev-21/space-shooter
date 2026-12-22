@@ -1,0 +1,787 @@
+[
+ {
+  "id": "player_vanguard",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A player starfighter: white and cyan balanced space fighter with twin blue engines and swept wings. the craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "player_interceptor",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A player starfighter: slim fast white and gold interceptor with forward canards and long thin wings. the craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "player_bulwark",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A player starfighter: heavy armored white and green gunship with thick plates and four engines. the craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "player_lancer",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A player starfighter: aggressive crimson and white lance-nosed strike fighter with a long piercing cannon. the craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "player_wraith",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A player starfighter: stealth fighter with angular dark green and black panels and emerald glowing seams. the craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "player_aurora",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A player starfighter: elegant pearl white and aurora teal fighter with flowing curved wings and a glowing halo core. the craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "player_valkyrie",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A player starfighter: Norse-inspired orange and steel fighter with feather-shaped wing blades. the craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "player_olympian",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A player starfighter: Greek-inspired gold and marble white fighter with laurel-pattern wing armor. the craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "player_zero",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. HELIX ZERO: white, red and blue anime jet fighter exactly as in the reference image flight mode, twin blue engines, red-tipped swept wings, gold cockpit. the craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 170,
+  "facing": "up",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "player_zero_mecha",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. HELIX ZERO mecha mode exactly as in the reference image: white, red and blue humanoid mecha with wing shoulder armor, crested head with blue visor, glowing chest core, front view, holding a cyan energy sword in the right hand.",
+  "size": 220,
+  "facing": "up",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "player_zero_seq",
+  "kind": "sheet",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. six-panel transformation sequence sheet, 3 columns by 2 rows of equal square panels on a plain dark navy background, panel 1 (top-left) is the jet fighter, panels 2 to 5 show successive intermediate transformation stages, panel 6 (bottom-right) is the finished humanoid mecha, the SAME unit with identical colors and parts in every panel, facing the viewer, no text, no numbers, no arrows, no panel labels. Unit: HELIX ZERO from the reference image (white, red and blue).",
+  "size": 200,
+  "facing": "up",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "enemy_scout",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. An enemy unit: small red kamikaze interceptor drone with a sharp nose and one hot engine. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical.",
+  "size": 140,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "enemy_fighter",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. An enemy unit: blue armored enemy fighter with twin cannons. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical.",
+  "size": 140,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "enemy_tank",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. An enemy unit: massive black and orange heavy armored gunship with turret rings. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical.",
+  "size": 140,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "enemy_sniper",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. An enemy unit: long-barreled green artillery ship with a targeting lens. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical.",
+  "size": 140,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "enemy_swarmer",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. An enemy unit: tiny red saucer-shaped swarm drone. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical.",
+  "size": 140,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "enemy_wasp",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. An enemy unit: tiny icy blue insect-like swarm drone with frost wings. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical.",
+  "size": 140,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "enemy_elite",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. An enemy unit: violet elite ace fighter with an energy shield emitter and forward blades. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical.",
+  "size": 140,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "enemy_morpher_jet",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. An enemy unit: red and white transforming raider in folded jet form. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical.",
+  "size": 140,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "enemy_morpher_turret",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. An enemy unit: the same red and white transforming raider unfolded into a stationary turret with wings spread like a cross. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical.",
+  "size": 140,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "enemy_splitter",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. An enemy unit: green bio-mechanical cell pod ship with membrane armor. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical.",
+  "size": 140,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "enemy_lurker",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. An enemy unit: white and pale-blue stealth ambush mecha covered in snow. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical.",
+  "size": 140,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "enemy_brute",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. An enemy unit: huge icy white frost gunship with shoulder snow cannons. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical.",
+  "size": 140,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "enemy_mimic",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. An enemy unit: armored supply crate that sprouted four gun arms, red warning lights. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical.",
+  "size": 140,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "enemy_drone",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. An enemy unit: black kamikaze drone with a single red eye and spikes. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical.",
+  "size": 140,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_dreadnought",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: colossal red and steel mechanical battleship carrier with two side turrets and a central beam cannon. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_gemini_twin",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: sleek silver twin destroyer, one of a matched pair. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_gemini_prime",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: two destroyers fused into one massive violet and silver super-warship. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_citadel",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: orbital defense space station core with a domed reactor and solar arrays. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_citadel_pod",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: small spherical turret pod with a red gun eye. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_leviathan_head",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: giant green armored space serpent head with glowing eyes and mandibles. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_leviathan_segment",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: one armored green serpent body segment, round, with a glowing green core. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_mirage",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: teal holographic infiltrator warship with prism wings and shimmering edges. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_hivequeen",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: purple xenoform bio-mechanical brood carrier with insectoid wings. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_ares_jet",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: ARES-7 transforming red war machine in strike-jet form. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_ares_siege",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: ARES-7 transforming red war machine in siege fortress form, heavy cannons forward. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_ares_berserk",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: ARES-7 transforming red war machine in berserk humanoid mecha form with blade wings. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_omega_core",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: ancient orange reactor core construct surrounded by rotating armor rings. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_omega_panel",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: a single floating heavy armor panel with turret, grey and orange. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_zeus",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: Zeus as a towering golden mecha god with a laurel crown and lightning core, storm clouds at its sides. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_poseidon",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: Poseidon as a teal and gold sea-god mecha with a trident and shell armor. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_hades",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: Hades as a dark violet skull-faced underworld mecha god with green flame crown. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_hades_hound",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: a single armored cerberus hound head, mechanical, glowing eyes. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_odin",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: Odin as a silver winged-helm mecha god with one glowing eye and a long spear. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_odin_raven",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: a black mechanical raven drone with spread wings. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_thor",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: a heroic storm-warrior titan mecha in steel armor with a red cape, a winged helmet, and crackling blue lightning around its fists. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_thor_hammer",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: a massive mechanical war hammer crackling with lightning. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_fenrir",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: Fenrir as a gigantic icy armored mecha wolf head with open jaws. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_krampus",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: Krampus as a dark horned demon mecha with chains, red eyes and a sack. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_sleigh",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: a corrupted armored red mecha sleigh with a sinister mechanized Santa pilot and gift sack. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_reindeer",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: an armored robotic reindeer drone with metal antlers and a glowing nose. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "boss_snowglobe",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: a giant mechanical snow globe dome on an armored base with a dark silhouette trapped inside. the craft faces straight DOWN (nose toward the bottom of the image, toward the player), symmetrical, imposing silhouette.",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "bg_frost",
+  "kind": "bg",
+  "aspect": "9:16",
+  "size": 0,
+  "facing": null,
+  "refs": [],
+  "prompt": "vertical scrolling shoot-em-up space background, painterly premium anime sci-fi illustration, a frozen ice nebula with pale blue frost crystals and drifting snow haze, dark and moody so bright game sprites stay readable, the center column calm and low-detail, detail concentrated toward the left and right edges, small stars, seamless top and bottom, no spaceships, no characters, no planets in the middle, no text, no UI",
+  "model": "gemini-3.1-flash-lite-image"
+ },
+ {
+  "id": "bg_aurora",
+  "kind": "bg",
+  "aspect": "9:16",
+  "size": 0,
+  "facing": null,
+  "refs": [],
+  "prompt": "vertical scrolling shoot-em-up space background, painterly premium anime sci-fi illustration, a deep space sky with green and violet aurora ribbons flowing vertically, dark and moody so bright game sprites stay readable, one continuous full-bleed scene that fills the whole image evenly with soft gradients, slightly calmer in the middle, small stars, seamless top and bottom, no spaceships, no characters, no planets in the middle, no panels, no vertical strips, no split screen, no frames, no text, no UI"
+ },
+ {
+  "id": "bg_olympus",
+  "kind": "bg",
+  "aspect": "9:16",
+  "size": 0,
+  "facing": null,
+  "refs": [],
+  "prompt": "vertical scrolling shoot-em-up space background, painterly premium anime sci-fi illustration, a golden celestial sky with marble ruins of floating Greek temples far away at the edges and warm light, dark and moody so bright game sprites stay readable, one continuous full-bleed scene that fills the whole image evenly with soft gradients, slightly calmer in the middle, small stars, seamless top and bottom, no spaceships, no characters, no planets in the middle, no panels, no vertical strips, no split screen, no frames, no text, no UI"
+ },
+ {
+  "id": "bg_tide",
+  "kind": "bg",
+  "aspect": "9:16",
+  "size": 0,
+  "facing": null,
+  "refs": [],
+  "prompt": "vertical scrolling shoot-em-up space background, painterly premium anime sci-fi illustration, a deep blue cosmic ocean nebula with teal light rays and swirling water-like currents, dark and moody so bright game sprites stay readable, the center column calm and low-detail, detail concentrated toward the left and right edges, small stars, seamless top and bottom, no spaceships, no characters, no planets in the middle, no text, no UI",
+  "model": "gemini-3.1-flash-lite-image"
+ },
+ {
+  "id": "bg_underworld",
+  "kind": "bg",
+  "aspect": "9:16",
+  "size": 0,
+  "facing": null,
+  "refs": [],
+  "prompt": "vertical scrolling shoot-em-up space background, painterly premium anime sci-fi illustration, a dark violet underworld nebula with green spectral fire and faint skulls in the clouds at the edges, dark and moody so bright game sprites stay readable, the center column calm and low-detail, detail concentrated toward the left and right edges, small stars, seamless top and bottom, no spaceships, no characters, no planets in the middle, no text, no UI",
+  "model": "gemini-3.1-flash-lite-image"
+ },
+ {
+  "id": "bg_helix",
+  "kind": "bg",
+  "aspect": "9:16",
+  "size": 0,
+  "facing": null,
+  "refs": [],
+  "prompt": "vertical scrolling shoot-em-up space background, painterly premium anime sci-fi illustration, a classic blue space nebula with a faint double-helix of stars, dark and moody so bright game sprites stay readable, the center column calm and low-detail, detail concentrated toward the left and right edges, small stars, seamless top and bottom, no spaceships, no characters, no planets in the middle, no text, no UI",
+  "model": "gemini-3.1-flash-lite-image"
+ },
+ {
+  "id": "bg_ember",
+  "kind": "bg",
+  "aspect": "9:16",
+  "size": 0,
+  "facing": null,
+  "refs": [],
+  "prompt": "vertical scrolling shoot-em-up space background, painterly premium anime sci-fi illustration, a smoldering orange and red ember nebula with glowing ash, dark and moody so bright game sprites stay readable, the center column calm and low-detail, detail concentrated toward the left and right edges, small stars, seamless top and bottom, no spaceships, no characters, no planets in the middle, no text, no UI",
+  "model": "gemini-3.1-flash-lite-image"
+ },
+ {
+  "id": "bg_abyss",
+  "kind": "bg",
+  "aspect": "9:16",
+  "size": 0,
+  "facing": null,
+  "refs": [],
+  "prompt": "vertical scrolling shoot-em-up space background, painterly premium anime sci-fi illustration, a near-black abyss with faint purple void tendrils and distant dim stars, dark and moody so bright game sprites stay readable, one continuous full-bleed scene that fills the whole image evenly with soft gradients, slightly calmer in the middle, small stars, seamless top and bottom, no spaceships, no characters, no planets in the middle, no panels, no vertical strips, no split screen, no frames, no text, no UI"
+ },
+ {
+  "id": "bg_crimson",
+  "kind": "bg",
+  "aspect": "9:16",
+  "size": 0,
+  "facing": null,
+  "refs": [],
+  "prompt": "vertical scrolling shoot-em-up space background, painterly premium anime sci-fi illustration, a crimson red nebula with dark smoke, ominous, winter night, dark and moody so bright game sprites stay readable, one continuous full-bleed scene that fills the whole image evenly with soft gradients, slightly calmer in the middle, small stars, seamless top and bottom, no spaceships, no characters, no planets in the middle, no panels, no vertical strips, no split screen, no frames, no text, no UI"
+ },
+ {
+  "id": "pickup_sheet",
+  "kind": "sheet_rb",
+  "aspect": "1:1",
+  "size": 0,
+  "facing": null,
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "prompt": "nine premium sci-fi game power-up pickup icons arranged evenly in a 3 by 3 grid on a plain flat black background, each a glowing faceted energy capsule emblem with metallic rim, crisp dark outline, same art style as the reference image, row 1: blue lightning bolt capsule, green plasma lance capsule, orange triple-spread capsule; row 2: green repair wrench and cross capsule, blue hexagon shield capsule, golden star capsule; row 3: orange homing missile capsule, magenta nova bomb sphere, golden crown coin; icons well separated, no panels, no borders, no text, no numbers"
+ },
+ {
+  "id": "titan_sheet_a",
+  "kind": "sheet_rb",
+  "aspect": "1:1",
+  "size": 0,
+  "facing": null,
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "ships": [
+   "vanguard",
+   "interceptor",
+   "bulwark",
+   "lancer"
+  ],
+  "prompt": "four different heavy assault TITAN mechas arranged in a 2 by 2 grid on a plain flat black background, premium anime mecha game sprites, same art style and detail as the reference image, each a giant full-body humanoid war machine in front view, standing, powerful stance, layered armor, glowing energy core in the chest, wing-shaped shoulder armor, back thrusters, crisp dark outline, top-left: white and cyan balanced war-mech with twin blue thrusters; top-right: slim agile white and gold speed-mech with canard blades; bottom-left: massive white and green fortress-mech with thick armor plates and a tower shield; bottom-right: aggressive crimson and white lancer-mech carrying a long piercing lance cannon; each mecha fully inside its own quarter and well separated, no panels, no borders, no text"
+ },
+ {
+  "id": "titan_sheet_b",
+  "kind": "sheet_rb",
+  "aspect": "1:1",
+  "size": 0,
+  "facing": null,
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "ships": [
+   "wraith",
+   "aurora",
+   "valkyrie",
+   "olympian"
+  ],
+  "prompt": "four different heavy assault TITAN mechas arranged in a 2 by 2 grid on a plain flat black background, premium anime mecha game sprites, same art style and detail as the reference image, each a giant full-body humanoid war machine in front view, standing, powerful stance, layered armor, glowing energy core in the chest, wing-shaped shoulder armor, back thrusters, crisp dark outline, top-left: stealth dark green and black ninja-mech with emerald glowing seams; top-right: elegant pearl white and aurora teal mech with flowing halo wings; bottom-left: Norse orange and steel valkyrie-mech with feather-blade wings and a spear; bottom-right: Greek gold and marble white mech with laurel crest and a round shield; each mecha fully inside its own quarter and well separated, no panels, no borders, no text"
+ },
+ {
+  "id": "fx_explosion_sheet",
+  "kind": "sheet",
+  "aspect": "1:1",
+  "size": 0,
+  "facing": null,
+  "refs": [],
+  "prompt": "game VFX sprite sheet: a 9-frame animation of ONE sci-fi fireball explosion in a 3 by 3 grid, read left to right, top to bottom, on a pure black background, premium anime style effects: frame 1 small white-hot flash, frame 2 bright yellow burst with sparks, frames 3 to 5 the fireball expands with orange and red fire, energy shards and a shock ring, frames 6 to 8 fire breaks up into dark red embers and thin smoke, frame 9 faint dissolving embers; every frame centered in its cell, the explosion never touches the cell edges, no panels, no borders, no grid lines, no text"
+ },
+ {
+  "id": "fx_projectile_sheet",
+  "kind": "sheet",
+  "aspect": "1:1",
+  "size": 0,
+  "facing": null,
+  "refs": [],
+  "prompt": "game VFX sprite sheet: nine glowing sci-fi energy projectiles in a 3 by 3 grid on a pure black background, each one vertical, pointing straight up, centered in its cell, premium anime mecha style, bright white-hot cores with colored glow: row 1: blue pulse laser bolt, short small blue bolt, long green plasma lance; row 2: wide heavy green plasma bolt, orange-red heavy cannon slug, thin red laser beam; row 3: thin cyan needle laser, violet plasma orb with tail, golden spiral energy bolt; no panels, no borders, no grid lines, no text"
+ },
+ {
+  "id": "fx_sonic_sheet",
+  "kind": "sheet",
+  "aspect": "1:1",
+  "size": 0,
+  "facing": null,
+  "refs": [],
+  "prompt": "game VFX sprite sheet: a 9-frame animation of ONE colossal sci-fi boss-death energy explosion in a 3 by 3 grid, read left to right, top to bottom, on a pure black background, premium anime mecha style effects: frame 1 a tiny blinding white core, frame 2 a white-blue starburst with lens streaks, frames 3 to 5 a huge expanding cyan and violet plasma sphere with a sharp double shockwave ring and radiating energy spikes, frames 6 to 8 the sphere hollows into wide fading rings with scattered sparks, frame 9 a faint dissolving ring of light; every frame centered in its cell and never touching the cell edges, no panels, no borders, no grid lines, no text"
+ },
+ {
+  "id": "fx_bullet_sheet",
+  "kind": "sheet",
+  "aspect": "4:3",
+  "size": 0,
+  "facing": null,
+  "refs": [],
+  "shapes": [
+   "orb",
+   "needle",
+   "star",
+   "ring",
+   "crescent",
+   "flake",
+   "shard",
+   "feather",
+   "skull",
+   "bolt",
+   "spare1",
+   "spare2"
+  ],
+  "prompt": "game VFX sprite sheet: twelve enemy bullet projectiles for a bullet-hell shooter, in a grid of 4 columns and 3 rows, on a pure black background, each drawn in pure WHITE glowing light only (monochrome white and light grey, no colour), bright white-hot core with a soft white glow halo, crisp readable silhouettes, every elongated one points to the RIGHT, each centered in its cell and well separated: row 1: round energy orb, thin needle dart, five-point star, hollow energy ring; row 2: crescent moon blade, six-arm snowflake, jagged crystal shard, sharp feather; row 3: small grinning skull, zig-zag lightning bolt, spiked orb, twin-helix orb; no panels, no borders, no grid lines, no text"
+ },
+ {
+  "id": "prop_sheet",
+  "kind": "sheet_rb",
+  "aspect": "1:1",
+  "size": 0,
+  "facing": null,
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "props": [
+   "cloud",
+   "whirl",
+   "rune",
+   "chainlink",
+   "sack",
+   "gift_red",
+   "snowball",
+   "cache",
+   "mine"
+  ],
+  "prompt": "nine premium anime sci-fi game props arranged evenly in a 3 by 3 grid on a plain flat black background, same art style as the reference image, crisp dark outline, each centered in its own cell and well separated: row 1: a dark storm cloud with gold lightning inside (wide), a swirling teal ocean whirlpool vortex seen from above, a glowing circular Norse rune sigil disc; row 2: one heavy steel chain link (horizontal), a bulging dark brown sack tied with rope, a red gift box with a gold ribbon bow; row 3: a large packed snowball, an armored snow-covered supply crate pod, a spiked black and red space mine with a glowing red light; no panels, no borders, no text"
+ },
+ {
+  "id": "boss_glaciermaw_titan",
+  "kind": "sprite",
+  "size": 320,
+  "facing": "down",
+  "refs": [
+   "../assets/user/helix_zero_concept.png"
+  ],
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: a crystalline ice titan mecha with a fanged maw, frost armor and glowing pale-blue core, breaking out of cracked ice. the craft faces straight DOWN (toward the player), symmetrical, imposing silhouette."
+ }
+]

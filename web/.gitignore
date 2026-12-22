@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.log
+.env*
+game.config*.json
+
+# AI generation receipts (contain account ids) and backups
+art/raw/*.json
+*.bak
