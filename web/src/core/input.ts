@@ -179,7 +179,7 @@ export class InputMgr {
   navRight(): boolean {
     return this.hit("ArrowRight", "KeyD");
   }
-  confirm(): boolean {
+  pressedConfirm(): boolean {
     return this.hit("Enter", "Space", "NumpadEnter");
   }
   back(): boolean {

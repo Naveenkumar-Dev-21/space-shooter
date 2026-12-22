@@ -67,7 +67,7 @@ export function button(d: Draw, inp: InputMgr, l: L, r: Rect, label: string, o: 
     d.text(l, o.sub, tx, r.y + r.h / 2 + 16, 13, lit ? col : GREY, 0.5, 0.5, 1, "narrow");
   } else d.text(l, label, tx, r.y + r.h / 2, size, lit || o.primary ? WHITE : [200, 210, 235], 0.5, 0.5, o.disabled ? 0.5 : 1, o.font ?? "ui");
   if (o.disabled) return false;
-  return inp.tappedIn(r) || (focus && inp.confirm());
+  return inp.tappedIn(r) || (focus && inp.pressedConfirm());
 }
 
 export interface MenuItem {

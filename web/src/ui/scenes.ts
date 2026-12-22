@@ -292,7 +292,7 @@ class GiftScene extends Scene {
       d.glow(L.OVER, cx, cy, 200, GOLD, 0.35 + 0.15 * Math.sin(this.t * 4));
       d.tex(L.OVER, "gift_red", cx, cy, 2.4, wob);
       d.text(L.OVER, "TAP TO OPEN", cx, cy + 170, 24, WHITE, 0.5, 0.5, 0.6 + 0.4 * Math.sin(this.t * 4), "ui");
-      if (this.inp.anyTap() || this.inp.confirm()) this.open();
+      if (this.inp.anyTap() || this.inp.pressedConfirm()) this.open();
     } else {
       const k = Math.min(1, this.t * 2);
       if (this.t < 0.1) this.app.bg.boost = 1;
@@ -418,7 +418,7 @@ class ShipScene extends Scene {
     const lr: Rect = { x: W / 2 - 230, y: py + pr.h + 16, w: 460, h: 80 };
     const trial = this.trialAvailable(key);
     const label = open ? "LAUNCH" : trial ? "DAILY TRIAL FLIGHT" : "LOCKED";
-    if (button(d, this.inp, L.OVER, lr, label, { primary: open || trial, color: open ? m.color : trial ? [255, 90, 110] : DIM, size: 26, disabled: !open && !trial, sub: trial ? "TRY HELIX ZERO ONCE TODAY" : undefined }, this.t) || (this.inp.confirm() && !this.inp.touchMode && (open || trial))) this.launch();
+    if (button(d, this.inp, L.OVER, lr, label, { primary: open || trial, color: open ? m.color : trial ? [255, 90, 110] : DIM, size: 26, disabled: !open && !trial, sub: trial ? "TRY HELIX ZERO ONCE TODAY" : undefined }, this.t) || (this.inp.pressedConfirm() && !this.inp.touchMode && (open || trial))) this.launch();
     backButton(this, d, () => this.app.goto(new TitleScene(this.app)));
   }
   launch(): void {
@@ -559,7 +559,7 @@ export class PlayScene extends Scene {
     if (this.inp.navDown()) this.perkIndex = (this.perkIndex + 1) % n;
     if (this.inp.navUp()) this.perkIndex = (this.perkIndex - 1 + n) % n;
     for (let i = 0; i < n; i++) if (this.inp.hit(`Digit${i + 1}`)) w.choosePerk(i);
-    if (w.perkOffer && this.inp.confirm() && !this.inp.touchMode) w.choosePerk(this.perkIndex);
+    if (w.perkOffer && this.inp.pressedConfirm() && !this.inp.touchMode) w.choosePerk(this.perkIndex);
   }
   draw(d: Draw): void {
     const w = this.world;
@@ -714,7 +714,7 @@ class ResultsScene extends Scene {
     }
     if (this.flightMsgs.length || this.unlocked.length) by += 8;
     const bw = (W - 100) / 2;
-    if (button(d, this.inp, L.OVER, { x: 40, y: by, w: bw, h: 78 }, "PLAY AGAIN", { primary: true, color: ICE }, this.t) || this.inp.confirm()) {
+    if (button(d, this.inp, L.OVER, { x: 40, y: by, w: bw, h: 78 }, "PLAY AGAIN", { primary: true, color: ICE }, this.t) || this.inp.pressedConfirm()) {
       this.audio.play("ui_select");
       this.app.start(this.play.mode, this.play.ship);
     }
@@ -907,7 +907,7 @@ class SettingsScene extends Scene {
     super.update(dt);
     this.menu.update(this.inp, this.audio);
     const it = this.menu.items[this.menu.index];
-    if (this.inp.confirm() && it.change) it.change(1);
+    if (this.inp.pressedConfirm() && it.change) it.change(1);
   }
   draw(d: Draw): void {
     if (this.back instanceof PlayScene) {
