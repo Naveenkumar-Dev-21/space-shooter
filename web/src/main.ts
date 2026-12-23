@@ -69,11 +69,11 @@ class MainScene extends Phaser.Scene {
       t.destroy();
       t2.destroy();
     });
-    // atlas pages live on the RUN CDN; boot() already fetched them and pointed the atlas JSON at blob URLs
-    this.load.multiatlas("atlas", atlasData as unknown as string, ""); // Phaser accepts the parsed JSON object here
+    this.load.multiatlas("atlas", "assets/atlas/atlas.json", "assets/atlas/");
     loadAIArt(this);
     this.load.image("bg_frost", "assets/bg/frost.jpg");
     for (const f of sfxFiles()) this.load.audio("sfx_" + f, `assets/audio/sfx/${f}.mp3`);
+    this.load.audio("music_" + MUSIC.title, `assets/audio/music/${MUSIC.title}.mp3`);
   }
   create(): void {
     makeBaseTextures(this);
@@ -100,40 +100,19 @@ class MainScene extends Phaser.Scene {
     platform.funnel(2, "title_ready");
     // stream the rest in the background
     for (const b of BG) if (!this.textures.exists("bg_" + b)) this.load.image("bg_" + b, `assets/bg/${b}.jpg`);
+    for (const m of Object.values(MUSIC)) if (!this.cache.audio.exists("music_" + m)) this.load.audio("music_" + m, `assets/audio/music/${m}.mp3`);
     this.load.start();
-    // music streams from the RUN CDN, title track first; Audio starts a track as soon as it is in the cache
-    void (async () => {
-      const order = [MUSIC.title, ...Object.values(MUSIC).filter((m) => m !== MUSIC.title)];
-      for (const m of [...new Set(order)]) {
-        if (this.cache.audio.exists("music_" + m)) continue;
-        const url = await platform.cdnUrl(`music/${m}.mp3`);
-        this.load.audio("music_" + m, url);
-        this.load.start();
-      }
-    })();
   }
   update(_time: number, delta: number): void {
     this.app?.step(Math.min(delta / 1000, 1 / 30));
   }
 }
 
-let atlasData: unknown = null;
-/** Atlas JSON ships with the build; its page images come from the CDN as blob URLs. */
-async function loadAtlasData(): Promise<void> {
-  const json = await (await fetch("assets/atlas/atlas.json")).json();
-  await Promise.all(
-    json.textures.map(async (t: { image: string }) => {
-      t.image = await platform.cdnUrl(`atlas/${t.image}`);
-    }),
-  );
-  atlasData = json;
-}
-
 async function boot(): Promise<void> {
   const aspect = window.innerHeight / Math.max(1, window.innerWidth);
   setHeight(aspect > 1.5 ? Math.round(Math.min(1600, Math.max(1280, W * aspect))) : 1280);
   await Promise.all([loadFonts(), platform.init()]);
-  await Promise.all([save.load(), loadAtlasData()]);
+  await save.load();
   platform.funnel(1, "boot");
   new Phaser.Game({
     type: Phaser.AUTO,

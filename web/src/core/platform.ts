@@ -80,21 +80,6 @@ export const platform = {
     }
   },
 
-  // ---- CDN assets (public/cdn-assets, uploaded by `rundot deploy`) -----------------------
-  /** A loadable URL for a CDN asset: the SDK fetches it (manifest-resolved, cache-busted) and we hand Phaser a blob URL.
-   *  Outside RUN, the dev server serves the folder as-is. */
-  async cdnUrl(path: string): Promise<string> {
-    if (api?.cdn?.fetchAsset) {
-      try {
-        const blob: Blob = await api.cdn.fetchAsset(path, { timeout: 60000 });
-        return URL.createObjectURL(blob);
-      } catch (e) {
-        console.warn("[platform] CDN fetch failed", path, e);
-      }
-    }
-    return "cdn-assets/" + path;
-  },
-
   // ---- leaderboards -------------------------------------------------------------------
   async submitScore(mode: string, score: number, duration: number, meta: Record<string, unknown>): Promise<number | null> {
     if (!api?.leaderboard) return null;

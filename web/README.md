@@ -114,8 +114,8 @@ Useful URL parameters for testing:
 ```bash
 ../.venv/bin/python tools/build_assets.py   # atlases, portrait nebulas, MP3 audio, fonts -> public/assets
 ```
-Atlas pages and music go to `public/cdn-assets/`, which `rundot deploy` uploads to the RUN CDN; the game loads them
-through the SDK (`platform.cdnUrl`). Quantize the atlas pages to 256-colour PNGs before deploying.
+Quantize the atlas pages to 256-colour PNGs before deploying (they ship inside the build; loading them through the
+RUN CDN failed on the live host).
 
 Painted art (RUN AI generation, prompts in `art/roster.json`):
 ```bash
