@@ -12,7 +12,7 @@ Shooting one open reveals one of **23 Snow Surprises**, which fall into four kin
 - **Twists:** an avalanche, a whiteout burst, a snowball fight, a gift that is really a bomb.
 
 There are four winter bosses:
-- **Snow Globe:** crack the glass and a *random* boss bursts out of it. The four prisoners count toward the codex, so it holds **27 entries**.
+- **Snow Globe:** crack the glass and a *random* boss bursts out of it. The four prisoners count toward the codex, so it holds **28 entries** (one more for a gift-wrapped boss).
 - **Krampus:** chain whips, coal bombs, the *Naughty List* (coal rains onto your position) and a sack that pulls you in; he ends in an unchained frenzy.
 - **Glacier Maw:** a giant rolling snowball. Shoot the snow off and it cracks open into a crystalline ice titan, then reaches Absolute Zero.
 - **YULE STORM (the WHITEOUT finale):** Krampus rides the Red Sleigh. Each phase thickens the blizzard (more snow, stronger gusts, then whiteout bursts), and Krampus's chain, coal, Naughty List and sack attacks join Santa's. Knock Krampus off the sleigh (a breakable rider) to silence his attacks until the next phase.
@@ -86,6 +86,14 @@ Shields do **not** regenerate on their own. Refill them with **shield cells** fr
   - gentle adaptive difficulty (eases off after deaths, tightens up when you're dominating)
   - bullets near you are cleared when a boss enters
   - the game auto-pauses when it goes into the background
+- **Community boss:** the KRAMPUS COLOSSUS (2.5M HP) is shared by every player. Each run's boss damage is added to your weekly total on the `raid` leaderboard, and the board's sum is the community's damage. When it falls, everyone who helped claims +3 Flight Points; a new one arrives each week.
+- **Vote prompt:** after a good run (new best, victory, challenge won, 2+ bosses) a button pulses RUN's own Vote button for the Snow Surprise entry (`navigateToRunPage`).
+- **Boss voices:** every boss speaks when it arrives and at its final form (RUN TTS, lines in `art/voice/lines.tsv`); the music ducks under each line.
+- **Gift-wrapped bosses:** in winter modes Krampus, Glacier Maw and YULE STORM arrive inside a giant present you shoot open.
+- **Medals:** 18 achievements in Codex > MEDALS.
+- **Languages:** English, Spanish, Portuguese and Indonesian (auto-detected, or pick one in Settings). Fixed UI text is translated in `src/core/i18n.ts`.
+- **Left-handed touch layout** (Settings > TOUCH CONTROLS) and today's DAILY STORM podium on the title screen.
+- **Faster start:** boss art, titans, music and voices stream in after the title screen (about 3 MB before you can play).
 - **Friend challenges:** a shared card carries your mode and score; whoever opens it gets a CHALLENGE screen, a live "BEAT …" target during the run and a CHALLENGE WON / SO CLOSE result.
 - **QUICK STORM:** about three minutes, one blizzard wave and one random boss, with its own leaderboard.
 - **Boss intros and final forms:** every painted boss arrives with a VS splash (portrait, name, skill), and 12 bosses switch to an enraged painted form for their final phase.
@@ -123,6 +131,8 @@ Useful URL parameters for testing:
 ```
 Quantize the atlas pages to 256-colour PNGs before deploying (they ship inside the build; loading them through the
 RUN CDN failed on the live host).
+
+Voices: `tools/gen_voice.sh` (RUN TTS) then `tools/pack_voice.sh`. Music: `tools/gen_music.sh`. Promotion kit: `art/store/promo.md`.
 
 Painted art (RUN AI generation, prompts in `art/roster.json`):
 ```bash

@@ -1,6 +1,8 @@
 // Shared constants for HELIX VANGUARD: WHITEOUT (portrait, 720 wide; height adapts to the device aspect).
 export const TITLE = "HELIX VANGUARD";
 export const SUBTITLE = "WHITEOUT";
+/** RUN.world jam entry (Snow Surprise) for the in-game Vote buttons. */
+export const JAM = { slug: "winterjam", gameId: "YBQ8Rk9bEJKanrxGolou" };
 export const W = 720;
 export let H = 1280;
 export function setHeight(h: number): void {

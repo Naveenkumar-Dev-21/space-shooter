@@ -121,8 +121,17 @@ const HIDE_WITH: [string, string][] = [
   ["fenrir_jaw", "boss_fenrir"],
 ];
 
-export function loadAIArt(scene: Phaser.Scene): void {
-  for (const id of AI_FILES) scene.load.image("ai_" + id, `assets/ai/${id}.webp`);
+/** Art that can arrive after the title screen (bosses, titans, boss-death shockwaves): about 3.5 MB. */
+const LATE = (id: string) => id.startsWith("boss_") || id.startsWith("titan_") || id.startsWith("sonic_");
+/** "boot": what the title screen and the first wave need. "late": the rest, streamed in afterwards. */
+export function loadAIArt(scene: Phaser.Scene, phase: "boot" | "late" = "boot"): number {
+  let n = 0;
+  for (const id of AI_FILES)
+    if (LATE(id) === (phase === "late") && !scene.textures.exists("ai_" + id)) {
+      scene.load.image("ai_" + id, `assets/ai/${id}.webp`);
+      n++;
+    }
+  return n;
 }
 
 function longSide(scene: Phaser.Scene, frame: string): number {

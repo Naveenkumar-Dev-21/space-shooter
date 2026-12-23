@@ -326,6 +326,7 @@ export class Boss extends Enemy {
     this.lastHitT = 0;
     this.burst += dmg;
     this.maybeBlink();
+    w.bossDamage += Math.min(dmg, this.hp);
     this.hp -= dmg;
     this.flash = 0.06;
     if (!this.lastStand && this.hpFrac() < 0.12 && this.hp > 0) {
@@ -366,6 +367,7 @@ export class Boss extends Enemy {
       return dealt;
     }
     if (this.morphT > 0) return 0;
+    this.world.bossDamage += Math.min(dmg, part.hp);
     part.hp -= dmg;
     part.flash = 0.06;
     if (part.hp <= 0) {
@@ -538,6 +540,7 @@ export class Boss extends Enemy {
     w.fx.ring(this.x, this.y, 40, 500, 0.8, this.theme, 5);
     w.fx.explode(this.x + fxr(-60, 60), this.y + fxr(-40, 40), 150, ORANGE);
     w.audio.play("explode_big");
+    if (p === this.phaseAt.length) w.audio.bossLine(this.name, "rage");
     if (p === this.phaseAt.length && setRage(w.scene, this.frame)) {
       // final phase: the boss's painting changes to its enraged form
       w.banner("FINAL FORM", this.theme, 1.6, `${this.name} UNLEASHED`, true);

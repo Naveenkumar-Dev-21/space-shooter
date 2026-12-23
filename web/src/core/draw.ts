@@ -1,5 +1,6 @@
 // Immediate-mode drawing on top of Phaser: every frame, game code asks a layer for images/text/shapes,
 // and unused pooled objects are hidden at the end of the frame. Assignment order == draw order.
+import { tr } from "./i18n";
 import Phaser from "phaser";
 import { RGB, hex, W, H } from "./config";
 
@@ -207,6 +208,7 @@ export class Draw {
     l: L, s: string, x: number, y: number, size: number, color: RGB = [255, 255, 255], ax = 0, ay = 0, alpha = 1,
     font = "ui",
   ): BText {
+    s = tr(s);
     const t = this.layers[l].text(font);
     if (t.font !== font) t.setFont(font);
     if (t.text !== s) t.setText(s);
@@ -230,6 +232,7 @@ export class Draw {
     t2.setBlendMode(ADD);
   }
   measure(s: string, size: number, font = "ui"): number {
+    s = tr(s);
     const t = this.measureText;
     if (t.font !== font) t.setFont(font);
     t.setFontSize(size);
@@ -576,7 +579,8 @@ export function bulletTex(scene: Phaser.Scene, color: RGB, r: number, shape: Bul
 }
 
 // ---- bitmap fonts from TTF ---------------------------------------------------------------
-const CHARS = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join("") + "•×←→↑↓★";
+// ASCII, a few symbols, and the Latin accents used by the Spanish / Portuguese / Indonesian translations
+const CHARS = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join("") + "•×←→↑↓★" + "ÁÉÍÓÚÑÃÕÇÊÂÔÀÜ¿¡áéíóúñãõçêâôàü";
 
 export function makeBitmapFont(scene: Phaser.Scene, key: string, family: string, px: number, glow = false): void {
   const pad = glow ? Math.ceil(px * 0.35) : 3;

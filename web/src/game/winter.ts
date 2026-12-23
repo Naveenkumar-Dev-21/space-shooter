@@ -764,3 +764,75 @@ export class GlacierMaw extends Boss {
 }
 
 export { Part };
+
+// ---- the boss arrives gift-wrapped ---------------------------------------------------------------
+/** A giant present that floats down before some winter bosses. Shoot it open and the boss bursts out. */
+export class GiantPresent extends Enemy {
+  tex: string;
+  bob = 0;
+  constructor(world: World, public cls: BossClass, public power: number) {
+    super(world, W / 2, -160);
+    this.isHazard = false;
+    this.tex = rng.pick(["gift_red", "gift_blue", "gift_green"]);
+    this.baseHp = 420;
+    this.radius = 95;
+    this.score = 2000;
+    this.drop = 0;
+    this.ramDamage = 20;
+    this.color = GOLD;
+    this.init();
+    this.maxHp = this.hp = this.baseHp * world.diff[1];
+    world.globeEscapee = true; // the director waits for the boss inside
+    world.banner("A GIFT FOR YOU?", GOLD, 2.2, "SHOOT IT OPEN", true);
+    world.audio.play("gift");
+  }
+  think(dt: number): void {
+    this.bob += dt;
+    const ty = 300;
+    this.y += (ty - this.y) * Math.min(1, 1.2 * dt);
+    this.x = W / 2 + Math.sin(this.bob * 0.8) * 120;
+    this.rot = Math.sin(this.bob * 2.4) * 0.08 * (1 + 2 * (1 - this.hp / this.maxHp));
+    if (Math.random() < 0.3) this.world.fx.particles.emit(this.x + fxr(-90, 90), this.y - 80, fxr(-20, 20), fxr(-40, 10), 0.8, 6, 1, GOLD, "spark");
+  }
+  die(): void {
+    this.alive = false;
+    const w = this.world;
+    w.kills++;
+    w.addScore(this.score, this.x, this.y, `+${this.score}`);
+    // wrapping and ribbons fly everywhere, then the boss bursts out
+    w.fx.burst(this.x, this.y, [255, 60, 70], 40, 520, 0.9, 18, "spark", 1.5);
+    w.fx.burst(this.x, this.y, GOLD, 40, 620, 1.1, 14, "spark", 1.2);
+    w.fx.burst(this.x, this.y, SNOW, 30, 400, 0.9, 12, "flake", 1.5);
+    w.fx.ring(this.x, this.y, 20, 420, 0.6, GOLD, 6);
+    w.fx.doFlash(0.6, [255, 240, 200]);
+    w.fx.shake(0.8);
+    w.hitstop(0.12);
+    w.audio.play("explode_big");
+    w.audio.play("gift");
+    w.audio.music("boss");
+    const b = new this.cls(w, this.power);
+    b.x = this.x;
+    b.y = this.y;
+    b.state = "fight";
+    b.invuln = 1.2;
+    w.spawnBoss(b);
+    w.globeEscapee = false;
+    w.stats.surprises++;
+    w.logCodex("present_boss");
+  }
+  draw(d: Draw, ox: number, oy: number): void {
+    const x = this.x + ox;
+    const y = this.y + oy;
+    const dmg = 1 - this.hp / this.maxHp;
+    d.glow(L.GLOW, x, y, 200, GOLD, 0.3 + 0.15 * Math.sin(this.t * 5));
+    d.tex(L.ENEMY, this.tex, x, y, 2.6 + 0.05 * Math.sin(this.t * 6), this.rot);
+    if (this.flash > 0) d.flash(L.ENEMY, this.tex, x, y, 2.6, this.rot, 0.6, 0xffffff, this.tex);
+    // light leaks through the tears as it takes damage
+    if (dmg > 0.3) d.glow(L.ENEMY, x + Math.sin(this.t * 13) * 20, y, 60 + 120 * dmg, [255, 200, 120], 0.25 + 0.4 * dmg);
+    d.text(L.ENEMY, "?", x, y + 4, 64, [255, 240, 200], 0.5, 0.5, 0.5 + 0.4 * Math.sin(this.t * 4), "title");
+    // health bar
+    d.rect(L.ENEMY, x - 90, y + 110, 180, 8, [30, 20, 10], 0.8, 3);
+    d.rect(L.ENEMY, x - 90, y + 110, 180 * (1 - dmg), 8, GOLD, 1, 3);
+  }
+  drawGlow(): void {}
+}

@@ -132,6 +132,7 @@ export class World {
   resultDelay = 0;
   slow = 0;
   bossesKilled = 0;
+  bossDamage = 0; // counts toward the community boss
   stats = { modeSwitches: 0, titans: 0, surprises: 0, newCodex: [] as string[], perks: [] as string[], grades: [] as [string, string][] };
   perkOffer: Perk[] | null = null;
   perksTaken: Record<string, number> = {};
@@ -398,7 +399,7 @@ export class World {
       this.intro = { name: b.name, title: b.title, skill: b.skill ? `SKILL: ${b.skill.name}  -  ${b.skill.hint}` : "", theme: b.theme, t: 0 };
       this.audio.play("explode_big", 0.7);
     } else this.banner(b.name, b.theme, 3, b.skill ? `${b.title}   -   SKILL: ${b.skill.name}  (${b.skill.hint})` : b.title);
-    this.audio.play("voice_fight");
+    if (!this.audio.bossLine(b.name, "in")) this.audio.play("voice_fight");
   }
   /** Boss VS splash: the painted portrait slams in with its name, title and skill. */
   drawIntro(d: Draw): void {

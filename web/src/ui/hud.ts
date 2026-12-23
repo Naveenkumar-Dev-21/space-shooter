@@ -1,6 +1,7 @@
 // Portrait HUD: score/combo, wave, boss bar, hull/shield, forms, weapon, mode + overdrive, touch buttons,
 // banners, boss WARNING, Snow Surprise reveal card.
 import { Draw, L, ADD } from "../core/draw";
+import { save } from "../core/save";
 import { W, H, RGB, CYAN, GOLD, WHITE, RED, GREY, DIM, ICE, WEAPONS, MAX_WEAPON_LEVEL, MODES as GAME_MODES, hex, titanName } from "../core/config";
 import { InputMgr, Rect } from "../core/input";
 import { panel, bar, wrap } from "./ui";
@@ -168,12 +169,16 @@ export class HUD {
       inp.button(id, { x: x - r - 10, y: y - r - 10, w: 2 * r + 20, h: 2 * r + 20 });
     };
     const dashReady = p.dashCharges > 0;
-    circle("dash", W - 84, bot - 150, 58, "DASH", CYAN, dashReady, p.mods.dashCharges > 1 ? `x${p.dashCharges}` : "");
-    circle("mode", W - 196, bot - 64, 42, "MODE", tcol, tf.titanState === "off", tf.titanState !== "off" ? "TITAN" : SHIP_MODES[tf.mode].name.split(" ")[0]);
-    circle("bomb", W - 60, bot - 290, 36, "BOMB", [255, 120, 220], p.bombs > 0, `${p.bombs}`);
+    // left-handed layout mirrors the action buttons to the left thumb (MODE moves up, clear of the hull panel)
+    const lefty = save.data.lefty;
+    const X = (x: number) => (lefty ? W - x : x);
+    circle("dash", X(W - 84), bot - 150, 58, "DASH", CYAN, dashReady, p.mods.dashCharges > 1 ? `x${p.dashCharges}` : "");
+    if (lefty) circle("mode", 200, bot - 168, 42, "MODE", tcol, tf.titanState === "off", tf.titanState !== "off" ? "TITAN" : SHIP_MODES[tf.mode].name.split(" ")[0]);
+    else circle("mode", W - 196, bot - 64, 42, "MODE", tcol, tf.titanState === "off", tf.titanState !== "off" ? "TITAN" : SHIP_MODES[tf.mode].name.split(" ")[0]);
+    circle("bomb", X(W - 60), bot - 290, 36, "BOMB", [255, 120, 220], p.bombs > 0, `${p.bombs}`);
     const full = tf.meter >= OVERDRIVE_MAX && tf.titanState === "off";
     const pulse = full ? 1 + 0.06 * Math.sin(this.t * 8) : 1;
-    circle("overdrive", W - 176, bot - 244, 44 * pulse, full ? "GO!" : "OD", TITAN_COLOR, full, full ? "TITAN" : `${Math.floor(tf.meter)}%`, full || tf.titanState !== "off" ? 1 : tf.meter / OVERDRIVE_MAX);
+    circle("overdrive", lefty ? 190 : W - 176, bot - (lefty ? 266 : 244), 44 * pulse, full ? "GO!" : "OD", TITAN_COLOR, full, full ? "TITAN" : `${Math.floor(tf.meter)}%`, full || tf.titanState !== "off" ? 1 : tf.meter / OVERDRIVE_MAX);
   }
 
   drawBanner(d: Draw, text: string, color: RGB, sub: string, small: boolean, t: number, dur: number): void {

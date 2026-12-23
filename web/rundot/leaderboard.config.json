@@ -26,6 +26,9 @@
     },
     "quick": {
       "displayName": "Quick Storm"
+    },
+    "raid": {
+      "displayName": "Community Boss (weekly damage)"
     }
   },
   "periods": {

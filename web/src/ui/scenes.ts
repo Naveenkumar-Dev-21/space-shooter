@@ -4,7 +4,7 @@ import Phaser from "phaser";
 import { Draw, L, ADD } from "../core/draw";
 import {
   W, H, RGB, TITLE, SUBTITLE, CYAN, GOLD, WHITE, GREY, DIM, ICE, AURORA, SNOW, SHIPS, SHIP_ORDER, MODES, MODE_ORDER,
-  DIFFICULTY_ORDER, hex, clamp, titanName,
+  DIFFICULTY_ORDER, hex, clamp, titanName, JAM,
 } from "../core/config";
 import { InputMgr, GameInput, Rect, inRect } from "../core/input";
 import { Audio } from "../core/audio";
@@ -21,6 +21,9 @@ import { LIVERIES, liveryAvailable, applyLiveries } from "../game/aiart";
 import { todaysTwist, resetIn } from "../game/twists";
 import { todaysMissions, missionDone, missionProgress, recordRun } from "../game/missions";
 import { makeShareCard } from "./sharecard";
+import { MEDALS, checkMedals } from "../game/medals";
+import { LANGS, LANG_NAME, Lang, lang, refreshLang } from "../core/i18n";
+import { RAID_HP, RAID_NAME, RaidState, raidState, raidCached, contribute, claimable, claim, myRaidDamage } from "../game/raid";
 import { bossPortrait } from "../game/bossart";
 import { SURPRISES, KIND_COLOR } from "../game/winter";
 import { BOSS_SKILLS, SKILL_HINT } from "../game/bosses";
@@ -145,6 +148,7 @@ const CODEX_EXTRA = [
   { id: "globe_geminitwins", name: "GLOBE: GEMINI TWINS", kind: "twist" as const, desc: "The Snow Globe held the Gemini Twins." },
   { id: "globe_mirageengine", name: "GLOBE: MIRAGE ENGINE", kind: "twist" as const, desc: "The Snow Globe held the Mirage Engine." },
   { id: "globe_hivequeen", name: "GLOBE: HIVE QUEEN", kind: "twist" as const, desc: "The Snow Globe held the Hive Queen." },
+  { id: "present_boss", name: "THE BIGGEST PRESENT", kind: "twist" as const, desc: "A boss arrived gift-wrapped. Somebody has a sense of humour." },
 ];
 export const CODEX = [...SURPRISES.map((s) => ({ id: s.id, name: s.name, kind: s.kind, desc: s.desc })), ...CODEX_EXTRA];
 export function codexFound(): number {
@@ -168,12 +172,16 @@ function cycle<T extends string>(opts: readonly T[], cur: T, dir: number): T {
 let titleIntroDone = false;
 class TitleScene extends Scene {
   introSting = false;
+  raid: RaidState | null = raidCached();
+  top: LbEntry[] | null = null;
   pose = 0;
   poseT = 0;
   menu: Menu;
   constructor(app: App) {
     super(app);
     app.challenge = null;
+    void raidState().then((r) => (this.raid = r));
+    void platform.topScores("daily", "daily", 3).then((r) => (this.top = r?.entries ?? null));
     app.audio.music("title");
     app.bg.setTheme("frost");
     app.bg.snow = 0.45;
@@ -233,6 +241,21 @@ class TitleScene extends Scene {
         act();
       }
     });
+    // community boss (top-left)
+    {
+      const r: Rect = { x: 16, y: top + 8, w: 180, h: 64 };
+      const st = this.raid;
+      const f = st ? Math.max(0, 1 - st.total / RAID_HP) : 1;
+      const done = !!st && st.total >= RAID_HP;
+      panel(d, L.OVER, r, done ? GOLD : [255, 80, 90], 0.75, 2, claimable(st));
+      d.text(L.OVER, done ? "COLOSSUS DOWN!" : "COMMUNITY BOSS", r.x + 12, r.y + 15, 11, done ? GOLD : [255, 120, 120], 0, 0.5, 1, "narrow");
+      d.text(L.OVER, done ? (claimable(st) ? "CLAIM +3 FP" : "NEXT ONE MONDAY") : `${Math.ceil(f * 100)}% HP LEFT`, r.x + 12, r.y + 34, 14, WHITE, 0, 0.5, 1, "ui");
+      bar(d, L.OVER, { x: r.x + 12, y: r.y + 49, w: r.w - 24, h: 6 }, f, [255, 80, 90]);
+      if (this.inp.tappedIn(r)) {
+        this.audio.play("ui_select");
+        app.goto(new RaidScene(app));
+      }
+    }
     // daily gift
     if (save.giftAvailable()) {
       const gx = W - 80;
@@ -253,6 +276,15 @@ class TitleScene extends Scene {
     d.text(L.OVER, platform.available ? "RUN.world" : "", 24, H - app.insets.bottom - 18, 11, DIM, 0, 0.5, 1, "narrow");
     const nx = save.nextUnlock();
     const fy = H - app.insets.bottom - 44;
+    // today's DAILY STORM podium
+    if (this.top && this.top.length) {
+      const fmt = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}K` : String(n));
+      const line = this.top.slice(0, 3).map((e) => `#${e.rank ?? "-"} ${e.username.slice(0, 10)} ${fmt(e.score)}`).join("    ");
+      d.text(L.OVER, "TODAY'S DAILY STORM TOP PILOTS", W / 2, fy - 58, 11, AURORA, 0.5, 0.5, 0.9, "narrow");
+      d.text(L.OVER, line, W / 2, fy - 40, 13, WHITE, 0.5, 0.5, 0.9, "narrow");
+      const me = this.top.find((e) => e.me);
+      if (me) d.text(L.OVER, "YOU'RE ON THE PODIUM!", W / 2, fy - 24, 11, GOLD, 0.5, 0.5, 0.6 + 0.4 * Math.sin(this.t * 4), "narrow");
+    }
     if (nx) {
       d.text(L.OVER, `FLIGHT POINTS ${save.data.flight.points}   -   NEXT SHIP: ${nx.name} AT ${nx.need}`, W / 2, fy - 14, 12, [255, 200, 140], 0.5, 0.5, 1, "narrow");
       bar(d, L.OVER, { x: W / 2 - 160, y: fy, w: 320, h: 6 }, save.data.flight.points / nx.need, [255, 170, 90]);
@@ -606,7 +638,7 @@ export class PlayScene extends Scene {
   prologue: boolean;
   target = 0; // friend-challenge score to beat
   beaten = false;
-  pro = { mecha: false, od: false, titan: false, titanOn: false, endT: 0 };
+  pro = { mecha: false, od: false, titan: false, titanOn: false, short: false, endT: 0 };
   constructor(app: App, public mode: string, public ship: string) {
     super(app);
     rng.seed(mode === "daily" ? daySeed() : (Date.now() ^ (Math.random() * 1e9)) >>> 0);
@@ -762,7 +794,7 @@ export class PlayScene extends Scene {
     const s = this.pro;
     p.hull = Math.max(p.hull, p.maxHull * 0.5);
     p.lives = Math.max(p.lives, 3);
-    if (t > 10 && !s.mecha) {
+    if (t > 6 && !s.mecha) {
       s.mecha = true;
       if (tf.mode !== "mecha" && tf.titanState === "off")
         for (let i = 0; i < 3 && tf.mode !== "mecha"; i++) {
@@ -770,17 +802,22 @@ export class PlayScene extends Scene {
           tf.cycle(1);
         }
     }
-    if (t > 15.5 && !s.od) {
+    if (t > 10.5 && !s.od) {
       s.od = true;
       tf.charge(999);
     }
-    if (t > 21 && !s.titan && tf.titanState === "off") {
+    if (t > 13.5 && !s.titan && tf.titanState === "off") {
       s.titan = true;
       tf.overdrive();
     }
     if (tf.titanState !== "off") s.titanOn = true;
-    if ((s.titanOn && tf.titanState === "off") || t > 45 || w.result) s.endT += dt;
-    if (s.endT > 1.4) this.endPrologue();
+    // a short Overdrive in the prologue: the whole thing lasts about 17 seconds
+    if (tf.titanState === "active" && !s.short) {
+      s.short = true;
+      tf.titanT = Math.min(tf.titanT, 2.8);
+    }
+    if ((s.titanOn && tf.titanState === "off") || t > 26 || w.result) s.endT += dt;
+    if (s.endT > 0.8) this.endPrologue();
   }
   endPrologue(): void {
     if (this.ended) return;
@@ -793,10 +830,10 @@ export class PlayScene extends Scene {
   drawPrologue(d: Draw): void {
     const t = this.world.playTime;
     const tips: [number, number, string, string][] = [
-      [1.8, 7, "DRAG ANYWHERE TO FLY  -  YOU FIRE AUTOMATICALLY", "WASD / ARROWS TO FLY  -  FIRING IS AUTOMATIC"],
-      [7.5, 11.5, "TAP MODE: HELIX ZERO BECOMES A SWORD MECHA", "PRESS C: HELIX ZERO BECOMES A SWORD MECHA"],
-      [12, 15.5, "THE BLADE CUTS ENEMY BULLETS OUT OF THE AIR", "THE BLADE CUTS ENEMY BULLETS OUT OF THE AIR"],
-      [16, 21, "OVERDRIVE IS FULL  -  TAP IT!", "OVERDRIVE IS FULL  -  PRESS V!"],
+      [1, 5, "DRAG ANYWHERE TO FLY  -  YOU FIRE AUTOMATICALLY", "WASD / ARROWS TO FLY  -  FIRING IS AUTOMATIC"],
+      [5.2, 8, "TAP MODE: HELIX ZERO BECOMES A SWORD MECHA", "PRESS C: HELIX ZERO BECOMES A SWORD MECHA"],
+      [8.2, 10.4, "THE BLADE CUTS ENEMY BULLETS OUT OF THE AIR", "THE BLADE CUTS ENEMY BULLETS OUT OF THE AIR"],
+      [10.6, 13.5, "OVERDRIVE IS FULL  -  TAP IT!", "OVERDRIVE IS FULL  -  PRESS V!"],
     ];
     for (const [a, b, touch, key] of tips) {
       if (t < a || t > b) continue;
@@ -956,6 +993,10 @@ class ResultsScene extends Scene {
   sharing = false;
   tickT = 0;
   stamped = new Set<number>();
+  raidDmg = 0;
+  medals: string[] = [];
+  askVote = false;
+  voted = false;
   reached: string;
   flightMsgs: string[] = [];
   unlocked: string[] = [];
@@ -1000,6 +1041,12 @@ class ResultsScene extends Scene {
       });
     }
     if (this.rank === 1 && w.score > 0) app.audio.play("voice_highscore");
+    this.raidDmg = Math.floor(w.bossDamage);
+    if (this.raidDmg > 0 && !app.params.bot) void contribute(this.raidDmg, w.playTime);
+    if (!app.params.bot)
+      this.medals = checkMedals({ w, mode: play.mode, ship: play.ship, challengeWon: play.target > 0 && w.score >= play.target }).map((m) => m.name);
+    // a good run is the moment to ask for a vote
+    this.askVote = !app.params.bot && (this.rank === 1 || w.result === "victory" || (play.target > 0 && w.score >= play.target) || w.bossesKilled >= 2);
     platform.event("run_end", { mode: play.mode, score: w.score, result: w.result, time: Math.round(w.playTime) });
   }
   async shareCard(): Promise<void> {
@@ -1099,7 +1146,15 @@ class ResultsScene extends Scene {
       d.glowText(L.OVER, `NEW SHIP UNLOCKED: ${n}`, W / 2, by + 10, 20, GOLD, 0.5, 0.5, 0.75 + 0.25 * Math.sin(this.t * 6), "ui");
       by += 34;
     }
-    if (this.flightMsgs.length || this.unlocked.length) by += 8;
+    for (const m of this.medals) {
+      d.glowText(L.OVER, `MEDAL EARNED: ${m}`, W / 2, by + 4, 16, GOLD, 0.5, 0.5, 0.8 + 0.2 * Math.sin(this.t * 5), "ui");
+      by += 26;
+    }
+    if (this.raidDmg > 0) {
+      d.text(L.OVER, `COMMUNITY BOSS: +${this.raidDmg.toLocaleString("en-US")} DAMAGE TO THE ${RAID_NAME}`, W / 2, by, 13, [255, 130, 130], 0.5, 0.5, 1, "narrow");
+      by += 22;
+    }
+    if (this.flightMsgs.length || this.unlocked.length || this.raidDmg > 0 || this.medals.length) by += 8;
     const bw = (W - 100) / 2;
     if (button(d, this.inp, L.OVER, { x: 40, y: by, w: bw, h: 78 }, "PLAY AGAIN", { primary: true, color: ICE }, this.t) || this.inp.pressedConfirm()) {
       this.audio.play("ui_select");
@@ -1116,6 +1171,17 @@ class ResultsScene extends Scene {
       this.audio.play("ui_back");
       this.app.goto(new TitleScene(this.app));
     }
+    if (this.askVote && this.t > 2) {
+      const vr: Rect = { x: 40, y: y2 + 74, w: W - 80, h: 64 };
+      const pulse = 0.5 + 0.5 * Math.sin(this.t * 4);
+      d.glow(L.OVER, W / 2, vr.y + vr.h / 2, 300, GOLD, 0.12 + 0.1 * pulse);
+      if (button(d, this.inp, L.OVER, vr, this.voted ? "THANK YOU, PILOT!" : "ENJOYING IT? VOTE FOR US", { color: GOLD, size: 18, sub: "SNOW SURPRISE JAM ON RUN.world" }, this.t) && !this.voted) {
+        this.audio.play("gift");
+        this.voted = true;
+        platform.event("vote_clicked", { mode: this.play.mode });
+        void save.flush().then(() => platform.voteForJam(JAM.slug, JAM.gameId));
+      }
+    }
   }
 }
 
@@ -1123,18 +1189,43 @@ class ResultsScene extends Scene {
 class CodexScene extends Scene {
   sel = -1;
   tab = 0;
+  drawMedals(d: Draw): void {
+    const got = save.data.medals;
+    const n = MEDALS.filter((m) => got[m.id]).length;
+    const top = this.app.insets.top;
+    header(d, L.OVER, "MEDALS", `${n} / ${MEDALS.length} EARNED`, top + 120, [255, 200, 120]);
+    bar(d, L.OVER, { x: 120, y: top + 186, w: W - 240, h: 10 }, n / MEDALS.length, [255, 200, 120]);
+    const cols = 2;
+    const cw = (W - 70) / cols;
+    const rows = Math.ceil(MEDALS.length / cols);
+    const ch = Math.min(110, (H - top - 230 - this.app.insets.bottom) / rows - 8);
+    MEDALS.forEach((m, i) => {
+      const r = { x: 35 + (i % cols) * cw + 4, y: top + 210 + Math.floor(i / cols) * (ch + 8), w: cw - 8, h: ch };
+      const has = !!got[m.id];
+      panel(d, L.OVER, r, has ? m.color : DIM, has ? 0.8 : 0.5, has ? 2 : 1, has);
+      d.glow(L.OVER, r.x + 34, r.y + ch / 2, 26, has ? m.color : DIM, has ? 0.5 : 0.15);
+      d.text(L.OVER, "★", r.x + 34, r.y + ch / 2, 34, has ? m.color : [60, 66, 90], 0.5, 0.5, 1, "title");
+      d.text(L.OVER, m.name, r.x + 64, r.y + 22, 13, has ? m.color : GREY, 0, 0.5, 1, "ui");
+      wrap(d, m.desc, r.w - 76, 11, "narrow").slice(0, 3).forEach((ln, j) => d.text(L.OVER, ln, r.x + 64, r.y + 44 + j * 15, 11, has ? [210, 220, 240] : [120, 130, 160], 0, 0.5, 1, "narrow"));
+    });
+  }
   draw(d: Draw): void {
     backdrop(this.app, d, this.app.scene.game.loop.delta / 1000, 0.55);
-    const tabs = ["SURPRISES", "BOSSES"];
+    const tabs = ["SURPRISES", "BOSSES", "MEDALS"];
     tabs.forEach((t, i) => {
-      const r = { x: W - 300 + i * 140, y: this.app.insets.top + 16, w: 132, h: 52 };
-      if (button(d, this.inp, L.OVER, r, t, { size: 14, focused: i === this.tab, color: i ? GOLD : ICE }, this.t) && this.tab !== i) {
+      const r = { x: W - 420 + i * 136, y: this.app.insets.top + 16, w: 128, h: 52 };
+      if (button(d, this.inp, L.OVER, r, t, { size: 13, focused: i === this.tab, color: [ICE, GOLD, [255, 200, 120] as RGB][i] }, this.t) && this.tab !== i) {
         this.tab = i;
         this.sel = -1;
         this.audio.play("ui_move");
       }
     });
-    if (this.inp.navLeft() || this.inp.navRight()) this.tab = 1 - this.tab;
+    if (this.inp.navLeft() || this.inp.navRight()) this.tab = (this.tab + (this.inp.navRight() ? 1 : 2)) % 3;
+    if (this.tab === 2) {
+      this.drawMedals(d);
+      backButton(this, d, () => this.app.goto(new TitleScene(this.app)));
+      return;
+    }
     if (this.tab === 1) {
       const modal = this.sel >= 0;
       (this as unknown as CodexBossView).drawBosses(d);
@@ -1349,12 +1440,24 @@ class SettingsScene extends Scene {
           s.quality = cycle(["AUTO", "HIGH", "LOW"] as const, s.quality, dir);
           save.touch();
         } },
+      { label: "TOUCH CONTROLS", kind: "choice", value: () => (save.data.lefty ? "LEFT-HANDED" : "RIGHT-HANDED"), action: () => undefined,
+        change: () => {
+          save.data.lefty = !save.data.lefty;
+          save.touch();
+        } },
       { label: "HAPTICS", kind: "toggle", value: () => s.haptics, change: tog("haptics"), action: () => undefined },
       { label: "AUTO-FIRE (KEYBOARD)", kind: "toggle", value: () => s.autofire, change: tog("autofire"), action: () => undefined },
       { label: "DIFFICULTY", kind: "choice", value: () => s.difficulty, action: () => undefined,
         change: (dir) => {
           const i = DIFFICULTY_ORDER.indexOf(s.difficulty);
           s.difficulty = DIFFICULTY_ORDER[(i + dir + DIFFICULTY_ORDER.length) % DIFFICULTY_ORDER.length];
+          save.touch();
+        } },
+      { label: "LANGUAGE", kind: "choice", value: () => (save.data.lang ? LANG_NAME[save.data.lang as Lang] : `AUTO (${LANG_NAME[lang()]})`), action: () => undefined,
+        change: (dir) => {
+          const opts = ["", ...LANGS];
+          save.data.lang = opts[(opts.indexOf(save.data.lang) + dir + opts.length) % opts.length];
+          refreshLang();
           save.touch();
         } },
       { label: "SHOW FPS", kind: "toggle", value: () => s.showFps, change: tog("showFps"), action: () => undefined },
@@ -1380,6 +1483,65 @@ class SettingsScene extends Scene {
       if (this.back instanceof PlayScene) this.app.goto(this.back);
       else this.app.goto(new TitleScene(this.app));
     }
+  }
+}
+
+// ===============================================================================================
+class RaidScene extends Scene {
+  st: RaidState | null = raidCached();
+  msg = "";
+  constructor(app: App) {
+    super(app);
+    void raidState(true).then((r) => (this.st = r));
+  }
+  draw(d: Draw): void {
+    backdrop(this.app, d, this.app.scene.game.loop.delta / 1000, 0.55);
+    const top = this.app.insets.top;
+    const st = this.st;
+    const total = st?.total ?? 0;
+    const f = Math.max(0, 1 - total / RAID_HP);
+    const down = total >= RAID_HP;
+    header(d, L.OVER, "COMMUNITY BOSS", "EVERY PILOT ON RUN.world FIGHTS THE SAME ONE", top + 120, [255, 90, 100]);
+    const cy = top + 340;
+    d.glow(L.OVER, W / 2, cy, 230, down ? GOLD : [255, 70, 60], 0.4 + 0.1 * Math.sin(this.t * 3));
+    const key = this.app.scene.textures.exists("ai_boss_krampus_rage") ? "ai_boss_krampus_rage" : "ai_boss_krampus";
+    if (this.app.scene.textures.exists(key)) {
+      const im = this.app.scene.textures.get(key).getSourceImage() as HTMLImageElement;
+      const sh = down ? 0 : Math.sin(this.t * 30) * (1 - f) * 2;
+      d.tex(L.OVER, key, W / 2 + sh, cy + Math.sin(this.t * 1.5) * 6, 300 / Math.max(im.width, im.height), down ? 0.3 : 0, down ? 0.5 : 1);
+    }
+    d.glowText(L.OVER, RAID_NAME, W / 2, cy + 180, 30, down ? GOLD : [255, 110, 110], 0.5, 0.5, 1, "title");
+    const br: Rect = { x: 50, y: cy + 214, w: W - 100, h: 22 };
+    bar(d, L.OVER, br, f, [255, 70, 80], [40, 14, 20]);
+    d.text(L.OVER, down ? "DEFEATED THIS WEEK!" : `${Math.max(0, RAID_HP - total).toLocaleString("en-US")} / ${RAID_HP.toLocaleString("en-US")} HP`, W / 2, br.y + 44, 15, WHITE, 0.5, 0.5, 1, "ui");
+    d.text(L.OVER, st ? (st.online ? `${st.pilots} PILOT${st.pilots === 1 ? "" : "S"} HAVE JOINED THIS WEEK` : "OFFLINE: SHOWING YOUR DAMAGE ONLY") : "CONTACTING THE FLEET...", W / 2, br.y + 70, 13, GREY, 0.5, 0.5, 1, "narrow");
+    d.text(L.OVER, `YOUR DAMAGE THIS WEEK: ${myRaidDamage().toLocaleString("en-US")}`, W / 2, br.y + 100, 16, GOLD, 0.5, 0.5, 1, "ui");
+    let y = br.y + 140;
+    if (st?.top.length) {
+      d.text(L.OVER, "TOP DAMAGE DEALERS", W / 2, y, 13, GREY, 0.5, 0.5, 1, "narrow");
+      st.top.forEach((e, i) => {
+        d.text(L.OVER, `#${i + 1}  ${e.username.slice(0, 18)}`, 90, y + 28 + i * 26, 15, i === 0 ? GOLD : WHITE, 0, 0.5, 1, "narrow");
+        d.text(L.OVER, e.score.toLocaleString("en-US"), W - 90, y + 28 + i * 26, 15, i === 0 ? GOLD : WHITE, 1, 0.5, 1, "ui");
+      });
+      y += 28 + st.top.length * 26 + 10;
+    }
+    for (const ln of wrap(d, "Every point of damage you deal to any boss, in any mode, also hits the Colossus. Bring it down together: everyone who helped gets +3 Flight Points. A new Colossus arrives every Monday.", W - 120, 14, "narrow")) {
+      d.text(L.OVER, ln, W / 2, y + 10, 14, [200, 210, 235], 0.5, 0.5, 1, "narrow");
+      y += 20;
+    }
+    const r: Rect = { x: W / 2 - 220, y: Math.min(H - this.app.insets.bottom - 110, y + 30), w: 440, h: 80 };
+    if (claimable(st)) {
+      if (button(d, this.inp, L.OVER, r, "CLAIM +3 FLIGHT POINTS", { primary: true, color: GOLD }, this.t)) {
+        const ships = claim();
+        this.audio.play("powerup");
+        this.msg = ships.length ? `NEW SHIP: ${ships.join(", ")}` : "CLAIMED!";
+      }
+    } else if (button(d, this.inp, L.OVER, r, "JOIN THE FIGHT", { primary: true, color: [255, 90, 100], sub: "QUICK STORM - 3 MINUTES" }, this.t)) {
+      this.audio.play("ui_select");
+      this.app.goto(new ShipScene(this.app, "quick"));
+    }
+    if (this.msg) d.text(L.OVER, this.msg, W / 2, r.y - 16, 15, GOLD, 0.5, 0.5, 1, "ui");
+    backButton(this, d, () => this.app.goto(new TitleScene(this.app)));
   }
 }
 

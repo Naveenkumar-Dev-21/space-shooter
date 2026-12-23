@@ -2,6 +2,7 @@
 // and a synthesized boss siren (WebAudio).
 import Phaser from "phaser";
 import { save } from "./save";
+import { VOICE_FILES } from "./voice_list";
 
 type Sfx = [string[], number, number]; // files, volume, min interval
 export const SFX: Record<string, Sfx> = {
@@ -58,6 +59,18 @@ export const MUSIC: Record<string, string> = {
   ending: "ending",
 };
 
+/** Boss name -> voice clip prefix (clips are <prefix>_in and <prefix>_rage). */
+const BOSS_VOICE: Record<string, string> = {
+  "DREADNOUGHT VX-9": "dreadnought", "GEMINI TWINS": "gemini", "CITADEL ARRAY": "citadel", LEVIATHAN: "leviathan",
+  "MIRAGE ENGINE": "mirage", "HIVE QUEEN": "hivequeen", "ARES-7 WARFRAME": "ares", "OMEGA SINGULARITY": "omega",
+  ZEUS: "zeus", POSEIDON: "poseidon", HADES: "hades", ODIN: "odin", THOR: "thor", FENRIR: "fenrir",
+  "SNOW GLOBE": "snowglobe", KRAMPUS: "krampus", "GLACIER MAW": "glaciermaw", "THE RED SLEIGH": "sleigh", "YULE STORM": "yulestorm",
+};
+/** Queue the boss voice clips (streamed after the title screen). */
+export function loadBossVoices(scene: Phaser.Scene): void {
+  for (const id of VOICE_FILES) if (!scene.cache.audio.exists("bossvo_" + id)) scene.load.audio("bossvo_" + id, `assets/audio/voice_boss/${id}.mp3`);
+}
+
 export function sfxFiles(): string[] {
   const s = new Set<string>();
   for (const v of Object.values(SFX)) v[0].forEach((f) => s.add(f));
@@ -78,6 +91,7 @@ export class Audio {
   muffle = 0;
   private muffleNow = 0;
   private riserT = -9;
+  private duckT = 0;
 
   constructor(private scene: Phaser.Scene) {}
 
@@ -200,6 +214,10 @@ export class Audio {
     if (this.fadeIn > 0 && m) {
       this.fadeIn = Math.max(0, this.fadeIn - dt);
       m.setVolume((1 - this.fadeIn / 0.8) * this.musicVol());
+    } else if (m && this.duckT > 0) {
+      // keep the music down while a boss is talking
+      this.duckT -= dt;
+      m.setVolume(this.musicVol() * (this.duckT > 0 ? 0.35 : 1));
     }
   }
 
@@ -307,6 +325,24 @@ export class Audio {
       o2.stop(t0 + d + 0.1);
       return d + 0.1;
     }, 0.5);
+  }
+
+  /** A boss speaks: "in" when it arrives, "rage" at its final phase. The music ducks under the line. */
+  bossLine(name: string, kind: "in" | "rage"): boolean {
+    const id = BOSS_VOICE[name];
+    const key = `bossvo_${id}_${kind}`;
+    if (!id || this.sfxVol() <= 0 || !this.scene.cache.audio.exists(key)) return false;
+    try {
+      const s = this.sm.add(key, { volume: Math.min(1, 1.1 * this.sfxVol()) });
+      s.once("complete", () => s.destroy());
+      s.play();
+      const dur = (s as Phaser.Sound.WebAudioSound).duration || 2.5;
+      this.duckT = dur + 0.3;
+      (this.music_ as Phaser.Sound.WebAudioSound | undefined)?.setVolume(this.musicVol() * 0.35);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   pauseAll(p: boolean): void {

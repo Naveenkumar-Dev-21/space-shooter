@@ -1,5 +1,7 @@
 // Boot: fonts -> loading screen -> atlas/sfx -> game. Music and extra backgrounds stream in afterwards.
 import { loadAIArt, installAIArt, applyLiveries } from "./game/aiart";
+import { loadBossVoices } from "./core/audio";
+import { refreshLang } from "./core/i18n";
 import Phaser from "phaser";
 import "./style.css";
 import { W, setHeight, H } from "./core/config";
@@ -11,6 +13,15 @@ import { makeWinterTextures } from "./game/winter";
 import { makeMythTextures } from "./game/mythart";
 import { App, Params } from "./ui/scenes";
 
+const LOAD_TIPS = [
+  "TIP: Shoot the snow caches. Each one hides a surprise.",
+  "TIP: Near-misses fill Overdrive faster.",
+  "TIP: Your shield never recharges. Grab shield cells.",
+  "TIP: Break a boss's glowing parts to stagger it.",
+  "TIP: Every boss drops a core. Absorb it to steal its power.",
+  "TIP: Play daily to earn Flight Points and unlock HELIX ZERO.",
+  "TIP: QUICK STORM takes about three minutes.",
+];
 const BG = ["frost", "aurora", "olympus", "tide", "underworld", "helix", "ember", "abyss", "crimson"];
 
 let shareParams: Record<string, string> | null = null;
@@ -68,17 +79,18 @@ class MainScene extends Phaser.Scene {
     draw(0);
     const t = this.add.text(W / 2, H / 2 - 60, "HELIX VANGUARD", { fontFamily: "Orbitron", fontSize: "44px", color: "#46d2ff" }).setOrigin(0.5);
     const t2 = this.add.text(W / 2, H / 2 + 50, "WHITEOUT", { fontFamily: "Orbitron", fontSize: "26px", color: "#cfe8ff" }).setOrigin(0.5);
+    const tip = this.add.text(W / 2, H / 2 + 120, LOAD_TIPS[Math.floor(Math.random() * LOAD_TIPS.length)], { fontFamily: "Orbitron", fontSize: "17px", color: "#8ca0c8", align: "center", wordWrap: { width: W - 120 } }).setOrigin(0.5, 0);
     this.load.on("progress", draw);
     this.load.once("complete", () => {
       g.destroy();
       t.destroy();
       t2.destroy();
+      tip.destroy();
     });
     this.load.multiatlas("atlas", "assets/atlas/atlas.json", "assets/atlas/");
     loadAIArt(this);
     this.load.image("bg_frost", "assets/bg/frost.jpg");
     for (const f of sfxFiles()) this.load.audio("sfx_" + f, `assets/audio/sfx/${f}.mp3`);
-    this.load.audio("music_" + MUSIC.title, `assets/audio/music/${MUSIC.title}.mp3`);
   }
   create(): void {
     makeBaseTextures(this);
@@ -89,6 +101,8 @@ class MainScene extends Phaser.Scene {
     makeFonts(this);
     this.app = new App(this, params());
     (window as unknown as { __app: App }).__app = this.app;
+    (window as unknown as { __save: typeof save; __lang: () => void }).__save = save; // test/debug probe
+    (window as unknown as { __lang: () => void }).__lang = refreshLang;
     // test/debug probe (used by the automated browser tests)
     (window as unknown as { __probe: () => unknown }).__probe = () => {
       const a = this.app as App;
@@ -103,9 +117,17 @@ class MainScene extends Phaser.Scene {
       };
     };
     platform.funnel(2, "title_ready");
-    // stream the rest in the background
+    // stream the rest in the background: title music first, then boss art, backgrounds and the other tracks
+    this.load.audio("music_" + MUSIC.title, `assets/audio/music/${MUSIC.title}.mp3`);
+    loadAIArt(this, "late");
     for (const b of BG) if (!this.textures.exists("bg_" + b)) this.load.image("bg_" + b, `assets/bg/${b}.jpg`);
-    for (const m of Object.values(MUSIC)) if (!this.cache.audio.exists("music_" + m)) this.load.audio("music_" + m, `assets/audio/music/${m}.mp3`);
+    for (const m of Object.values(MUSIC)) if (m !== MUSIC.title && !this.cache.audio.exists("music_" + m)) this.load.audio("music_" + m, `assets/audio/music/${m}.mp3`);
+    loadBossVoices(this);
+    // once the late art is in, point the skins at it (bosses, titans, shockwaves)
+    this.load.once("complete", () => {
+      installAIArt(this);
+      applyLiveries(this, save.data.livery);
+    });
     this.load.start();
   }
   update(_time: number, delta: number): void {
@@ -118,6 +140,7 @@ async function boot(): Promise<void> {
   setHeight(aspect > 1.5 ? Math.round(Math.min(1600, Math.max(1280, W * aspect))) : 1280);
   await Promise.all([loadFonts(), platform.init()]);
   await save.load();
+  refreshLang();
   shareParams = await platform.launchParams();
   platform.funnel(1, "boot");
   new Phaser.Game({

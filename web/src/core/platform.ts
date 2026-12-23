@@ -91,6 +91,37 @@ export const platform = {
     }
   },
 
+  /** Pulse RUN's Vote button for our jam entry (or open the jam page). */
+  async voteForJam(slug: string, gameId: string): Promise<boolean> {
+    try {
+      if (!api?.navigateToRunPage) return false;
+      await api.navigateToRunPage({ page: "jam", slug, gameId });
+      return true;
+    } catch (e) {
+      console.warn("[platform] vote navigation failed", e);
+      return false;
+    }
+  },
+
+  /** Every entry on a board (up to `maxPages` pages of 100), for community totals. */
+  async allScores(mode: string, period: string, maxPages = 5): Promise<LbEntry[] | null> {
+    if (!api?.leaderboard?.getPagedScores) return null;
+    try {
+      const out: LbEntry[] = [];
+      let cursor: string | null | undefined = undefined;
+      for (let i = 0; i < maxPages; i++) {
+        const r: any = await api.leaderboard.getPagedScores({ mode, period, limit: 100, cursor });
+        for (const e of r?.entries ?? []) out.push({ rank: e.rank, username: e.username || "pilot", score: e.score });
+        cursor = r?.nextCursor;
+        if (!cursor) break;
+      }
+      return out;
+    } catch (e) {
+      console.warn("[platform] community board query failed", e);
+      return null;
+    }
+  },
+
   // ---- leaderboards -------------------------------------------------------------------
   async submitScore(mode: string, score: number, duration: number, meta: Record<string, unknown>): Promise<number | null> {
     if (!api?.leaderboard) return null;

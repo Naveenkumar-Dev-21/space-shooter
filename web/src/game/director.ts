@@ -4,7 +4,7 @@ import { rng } from "../core/rng";
 import { Scout, Fighter, Tank, Sniper, Elite, Asteroid, Mine, SwarmGroup, Swarmer, Morpher, Splitter } from "./enemies";
 import { BossClass, Dreadnought, Citadel, HiveQueen } from "./bosses";
 import { Gemini, Leviathan, Mirage, Ares, Omega } from "./warbosses";
-import { SnowCache, SnowGlobe, GlacierMaw, FrostBrute, FROST } from "./winter";
+import { SnowCache, SnowGlobe, GlacierMaw, FrostBrute, GiantPresent, FROST } from "./winter";
 import { Zeus, Poseidon, Hades, Odin, Thor, Fenrir } from "./myth";
 import { Krampus, RedSleigh, YuleStorm } from "./yule";
 import type { World } from "./world";
@@ -228,8 +228,13 @@ export class Director {
     } else if (this.state === "warning") {
       this.timer -= dt;
       if (this.timer <= 0 && this.pendingBoss) {
-        w.audio.music("boss");
-        w.spawnBoss(new this.pendingBoss.boss!(w, this.pendingBoss.power));
+        const st = this.pendingBoss;
+        // Snow Surprise: in winter modes some bosses arrive gift-wrapped
+        if (this.winter && (st.boss === Krampus || st.boss === GlacierMaw || st.boss === YuleStorm)) w.spawn(new GiantPresent(w, st.boss!, st.power ?? 1));
+        else {
+          w.audio.music("boss");
+          w.spawnBoss(new st.boss!(w, st.power));
+        }
         this.state = "boss";
       }
     } else if (this.state === "boss") {

@@ -1,4 +1,5 @@
 // Immediate-mode UI widgets for touch + keyboard: panels, bars, buttons, vertical menus.
+import { tr } from "../core/i18n";
 import { Draw, L } from "../core/draw";
 import { RGB, hex, W, CYAN, DIM, GREY, WHITE } from "../core/config";
 import { InputMgr, Rect, inRect } from "../core/input";
@@ -149,6 +150,7 @@ export function header(d: Draw, l: L, title: string, sub: string | null, y: numb
 
 /** Word-wrap a string to a pixel width. */
 export function wrap(d: Draw, s: string, width: number, size: number, font = "ui"): string[] {
+  s = tr(s); // translate the whole paragraph before breaking it into lines
   const out: string[] = [];
   let cur = "";
   for (const w of s.split(" ")) {
