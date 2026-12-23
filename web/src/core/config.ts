@@ -151,6 +151,10 @@ export const MODES: Record<string, ModeCfg> = {
     key: "daily", name: "DAILY STORM", color: AURORA, icon: "ui/powerups/star_gold",
     desc: "One WHITEOUT run with today's seed. Same storm for everyone. Daily leaderboard.",
   },
+  quick: {
+    key: "quick", name: "QUICK STORM", color: [120, 230, 255], icon: "ui/powerups/bolt_gold",
+    desc: "About three minutes: one blizzard wave, one random boss, one score. Perfect for a quick try.",
+  },
   campaign: {
     key: "campaign", name: "CAMPAIGN", color: CYAN, icon: "bosses/spaceShips_005",
     desc: "Four sectors, twelve waves and eight transforming bosses.",
@@ -164,7 +168,7 @@ export const MODES: Record<string, ModeCfg> = {
     desc: "All bosses back to back. Steal every form.",
   },
 };
-export const MODE_ORDER = ["whiteout", "pantheon", "daily", "campaign", "survival", "bossrush"];
+export const MODE_ORDER = ["whiteout", "quick", "pantheon", "daily", "campaign", "survival", "bossrush"];
 
 export const SECTORS = [
   { title: "SECTOR I  -  HELIX DRIFT", theme: "helix", music: "level1" },

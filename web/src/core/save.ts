@@ -34,6 +34,7 @@ export interface SaveData {
   stats: { runs: number; kills: number; bosses: number; titans: number; surprises: number; playSeconds: number };
   unlocks: { ships: string[]; skins: string[]; skin: string; perks: string[] };
   livery: Record<string, string>; // ship key -> livery key
+  missions: { day: string; progress: Record<string, number>; done: string[] };
   tutorial: boolean;
   prologue: boolean; // first-launch HELIX ZERO prologue seen
   lastShip: string;
@@ -53,6 +54,7 @@ export function defaultSave(): SaveData {
     stats: { runs: 0, kills: 0, bosses: 0, titans: 0, surprises: 0, playSeconds: 0 },
     unlocks: { ships: ["vanguard", "interceptor", "bulwark"], skins: ["default"], skin: "default", perks: [] },
     livery: {},
+    missions: { day: "", progress: {}, done: [] },
     tutorial: false,
     prologue: false,
     lastShip: "vanguard",

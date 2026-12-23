@@ -71,13 +71,20 @@ export class Director {
   pendingBoss: Stage | null = null;
 
   constructor(public world: World, public mode: string) {
-    this.winter = mode === "whiteout" || mode === "daily" || mode === "prologue";
+    this.winter = mode === "whiteout" || mode === "daily" || mode === "prologue" || mode === "quick";
     this.stages = this.buildStages();
   }
 
   buildStages(): Stage[] | null {
     if (this.mode === "prologue")
       return [{ type: "wave", n: 1, d: 5, title: "HELIX ZERO", sub: "PROLOGUE  -  THE FINAL MACHINE", theme: "frost", music: "level1", snow: 0.45, winter: true }];
+    if (this.mode === "quick") {
+      const boss = rng.pick(ALL_BOSSES.filter((b) => b !== SnowGlobe));
+      return [
+        { type: "wave", n: 1, d: 4, title: "QUICK STORM", sub: "ONE WAVE  -  ONE BOSS  -  ONE SCORE", theme: "frost", music: "level1", snow: 0.55, winter: true },
+        { type: "boss", boss, power: 0.85, theme: THEME_OF.get(boss) ?? "frost", snow: 0.4, winter: true },
+      ];
+    }
     if (this.winter) {
       return [
         { type: "wave", n: 1, d: 2, title: "WHITEOUT", sub: "SOMETHING IS WAITING IN THE SNOW", theme: "frost", music: "level1", snow: 0.35, winter: true },
@@ -243,6 +250,7 @@ export class Director {
 
   perkDue(): boolean {
     if (this.mode === "survival") return this.waveNo % 2 === 0;
+    if (this.mode === "quick") return false;
     return true;
   }
 

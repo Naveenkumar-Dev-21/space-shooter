@@ -981,5 +981,123 @@
    "art/raw/player_zero.png"
   ],
   "notes": "ship skin (daily-play reward)"
+ },
+ {
+  "id": "boss_dreadnought_rage",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame. Keep EXACTLY the same boss design, silhouette, pose, orientation and proportions as the reference image, but show its FINAL PHASE enraged form: cracked and battle-scarred armor plates, molten red-orange energy glowing through the cracks, overcharged blazing cores, sparks and heat shimmer, more menacing. Same facing direction as the reference.",
+  "refs": [
+   "art/raw/boss_dreadnought.png"
+  ],
+  "notes": "final-phase form"
+ },
+ {
+  "id": "boss_citadel_rage",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame. Keep EXACTLY the same boss design, silhouette, pose, orientation and proportions as the reference image, but show its FINAL PHASE enraged form: cracked and battle-scarred armor plates, molten red-orange energy glowing through the cracks, overcharged blazing cores, sparks and heat shimmer, more menacing. Same facing direction as the reference.",
+  "refs": [
+   "art/raw/boss_citadel.png"
+  ],
+  "notes": "final-phase form"
+ },
+ {
+  "id": "boss_mirage_rage",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame. Keep EXACTLY the same boss design, silhouette, pose, orientation and proportions as the reference image, but show its FINAL PHASE enraged form: cracked and battle-scarred armor plates, molten red-orange energy glowing through the cracks, overcharged blazing cores, sparks and heat shimmer, more menacing. Same facing direction as the reference.",
+  "refs": [
+   "art/raw/boss_mirage.png"
+  ],
+  "notes": "final-phase form"
+ },
+ {
+  "id": "boss_hivequeen_rage",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame. Keep EXACTLY the same boss design, silhouette, pose, orientation and proportions as the reference image, but show its FINAL PHASE enraged form: cracked and battle-scarred armor plates, molten red-orange energy glowing through the cracks, overcharged blazing cores, sparks and heat shimmer, more menacing. Same facing direction as the reference.",
+  "refs": [
+   "art/raw/boss_hivequeen.png"
+  ],
+  "notes": "final-phase form"
+ },
+ {
+  "id": "boss_zeus_rage",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame. Keep EXACTLY the same boss design, silhouette, pose, orientation and proportions as the reference image, but show its FINAL PHASE enraged form: cracked and battle-scarred armor plates, molten red-orange energy glowing through the cracks, overcharged blazing cores, sparks and heat shimmer, more menacing. Same facing direction as the reference.",
+  "refs": [
+   "art/raw/boss_zeus.png"
+  ],
+  "notes": "final-phase form"
+ },
+ {
+  "id": "boss_poseidon_rage",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame. Keep EXACTLY the same boss design, silhouette, pose, orientation and proportions as the reference image, but show its FINAL PHASE enraged form: cracked and battle-scarred armor plates, molten red-orange energy glowing through the cracks, overcharged blazing cores, sparks and heat shimmer, more menacing. Same facing direction as the reference.",
+  "refs": [
+   "art/raw/boss_poseidon.png"
+  ],
+  "notes": "final-phase form"
+ },
+ {
+  "id": "boss_hades_rage",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame. Keep EXACTLY the same boss design, silhouette, pose, orientation and proportions as the reference image, but show its FINAL PHASE enraged form: cracked and battle-scarred armor plates, molten red-orange energy glowing through the cracks, overcharged blazing cores, sparks and heat shimmer, more menacing. Same facing direction as the reference.",
+  "refs": [
+   "art/raw/boss_hades.png"
+  ],
+  "notes": "final-phase form"
+ },
+ {
+  "id": "boss_odin_rage",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame. Keep EXACTLY the same boss design, silhouette, pose, orientation and proportions as the reference image, but show its FINAL PHASE enraged form: cracked and battle-scarred armor plates, molten red-orange energy glowing through the cracks, overcharged blazing cores, sparks and heat shimmer, more menacing. Same facing direction as the reference.",
+  "refs": [
+   "art/raw/boss_odin.png"
+  ],
+  "notes": "final-phase form"
+ },
+ {
+  "id": "boss_thor_rage",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame. Keep EXACTLY the same boss design, silhouette, pose, orientation and proportions as the reference image, but show its FINAL PHASE enraged form: cracked and battle-scarred armor plates, molten red-orange energy glowing through the cracks, overcharged blazing cores, sparks and heat shimmer, more menacing. Same facing direction as the reference.",
+  "refs": [
+   "art/raw/boss_thor.png"
+  ],
+  "notes": "final-phase form"
+ },
+ {
+  "id": "boss_fenrir_rage",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame. Keep EXACTLY the same boss design, silhouette, pose, orientation and proportions as the reference image, but show its FINAL PHASE enraged form: cracked and battle-scarred armor plates, molten red-orange energy glowing through the cracks, overcharged blazing cores, sparks and heat shimmer, more menacing. Same facing direction as the reference.",
+  "refs": [
+   "art/raw/boss_fenrir.png"
+  ],
+  "notes": "final-phase form"
+ },
+ {
+  "id": "boss_krampus_rage",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame. Keep EXACTLY the same boss design, silhouette, pose, orientation and proportions as the reference image, but show its FINAL PHASE enraged form: cracked and battle-scarred armor plates, molten red-orange energy glowing through the cracks, overcharged blazing cores, sparks and heat shimmer, more menacing. Same facing direction as the reference.",
+  "refs": [
+   "art/raw/boss_krampus.png"
+  ],
+  "notes": "final-phase form"
+ },
+ {
+  "id": "boss_sleigh_rage",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame. Keep EXACTLY the same boss design, silhouette, pose, orientation and proportions as the reference image, but show its FINAL PHASE enraged form: cracked and battle-scarred armor plates, molten red-orange energy glowing through the cracks, overcharged blazing cores, sparks and heat shimmer, more menacing. Same facing direction as the reference.",
+  "refs": [
+   "art/raw/boss_sleigh.png"
+  ],
+  "notes": "final-phase form"
+ },
+ {
+  "id": "cover_art",
+  "kind": "bg",
+  "aspect": "1:1",
+  "refs": [
+   "../assets/user/helix_zero_concept.png",
+   "art/raw/player_zero_mecha.png"
+  ],
+  "prompt": "Dramatic key art for a mobile space shooter game cover, painterly premium anime sci-fi illustration: the white, red and blue HELIX ZERO mecha from the reference image mid-transformation from jet fighter into humanoid mecha, wings unfolding, raising a glowing cyan energy sword, bursting through a swirling blizzard in deep space, snowflakes and aurora light, glowing ice crystals, a menacing red silhouette of a horned Krampus and a sleigh in the storm behind, strong rim light, high contrast, subject centered with empty dark space at the top third for a logo, no text, no letters, no logo, no watermark, no border"
  }
 ]

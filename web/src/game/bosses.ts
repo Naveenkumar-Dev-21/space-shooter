@@ -7,6 +7,7 @@ import { rng, fxr } from "../core/rng";
 import { Enemy, Scout, Mine, SwarmGroup, Swarmer, ShotOpts } from "./enemies";
 import { Beam, Bullet } from "./projectiles";
 import type { World } from "./world";
+import { setRage } from "./aiart";
 
 export type Script = Generator<number, void, unknown>;
 /** Vertical offset that keeps bosses clear of the portrait HUD (boss bar). */
@@ -537,7 +538,13 @@ export class Boss extends Enemy {
     w.fx.ring(this.x, this.y, 40, 500, 0.8, this.theme, 5);
     w.fx.explode(this.x + fxr(-60, 60), this.y + fxr(-40, 40), 150, ORANGE);
     w.audio.play("explode_big");
-    w.banner(`PHASE ${p + 1}`, this.theme, 1.4, "", true);
+    if (p === this.phaseAt.length && setRage(w.scene, this.frame)) {
+      // final phase: the boss's painting changes to its enraged form
+      w.banner("FINAL FORM", this.theme, 1.6, `${this.name} UNLEASHED`, true);
+      w.fx.doFlash(0.8, [255, 120, 60]);
+      w.fx.burst(this.x, this.y, [255, 140, 60], 60, 700, 0.9, 18, "spark", 1.5);
+      w.audio.transformSting(true);
+    } else w.banner(`PHASE ${p + 1}`, this.theme, 1.4, "", true);
     w.ebulletsToScore();
     w.hitstop(0.12);
     w.haptic("heavy");

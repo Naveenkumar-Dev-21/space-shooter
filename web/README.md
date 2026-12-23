@@ -86,6 +86,12 @@ Shields do **not** regenerate on their own. Refill them with **shield cells** fr
   - gentle adaptive difficulty (eases off after deaths, tightens up when you're dominating)
   - bullets near you are cleared when a boss enters
   - the game auto-pauses when it goes into the background
+- **Friend challenges:** a shared card carries your mode and score; whoever opens it gets a CHALLENGE screen, a live "BEAT …" target during the run and a CHALLENGE WON / SO CLOSE result.
+- **QUICK STORM:** about three minutes, one blizzard wave and one random boss, with its own leaderboard.
+- **Boss intros and final forms:** every painted boss arrives with a VS splash (portrait, name, skill), and 12 bosses switch to an enraged painted form for their final phase.
+- **Daily missions and the Snow Calendar:** three seeded missions a day (+1 Flight Point each) and a 7-door calendar for the daily gift (door 7: the Starfall Crate and +3 Flight Points).
+- **Presentation:** a one-time title cinematic (ZERO warps in, transforms and draws its sword), and a results screen where the score counts up, grades stamp in and a new best bursts gold.
+- **Original soundtrack:** five tracks generated with RUN AI music (`tools/gen_music.sh`).
 - **First launch:** a 30-second HELIX ZERO prologue: fly, become the sword mecha, fire Overdrive, then start in the Vanguard and earn ZERO.
 - **Impact:** freeze-frames on heavy kills, broken boss parts and Overdrive; a white shockwave and slow motion on boss kills; synthesized transformation stings, charge-up tones that peak when boss beams fire, and music that goes muffled in the blizzard.
 - **Retention:**
@@ -109,6 +115,7 @@ Useful URL parameters for testing:
 - `?bot&god&mode=bossrush&speed=8`: autopilot, invincible, 8× simulation speed.
 - `&stage=N`: jump to stage N.
 - `?mode=prologue`: replay the first-launch prologue.
+- `?challenge=50000&cmode=quick&cship=valkyrie`: open as if from a friend's challenge link.
 
 ## Rebuild assets (from the desktop game's curated `assets/`)
 ```bash
@@ -122,6 +129,10 @@ Painted art (RUN AI generation, prompts in `art/roster.json`):
 python3 tools/gen_art.py <ids...>           # generate missing images into art/raw (needs `rundot login`)
 ../.venv/bin/python tools/pack_ai.py        # trim/resize to public/assets/ai/*.webp and write src/game/aiart_list.ts
 ```
+
+## Store page
+`tools/make_cover.sh` builds `public/thumbnail.jpg` (512x512) from `art/raw/cover_art.png`. Store screenshots, the
+description and a 34-second gameplay clip with music are in `art/store/`.
 
 ## Build
 ```bash
@@ -150,7 +161,7 @@ tools/       build_assets.py
 
 ## Credits
 - **Art:** Kenney (CC0).
-- **Audio:** Kenney (CC0); music by Juhani Junkala (CC0).
+- **Audio:** sound effects by Kenney (CC0). The web soundtrack is original, generated for this game with RUN AI music generation (prompts in `tools/gen_music.sh`, sources in `art/music/`). The desktop game still uses Juhani Junkala's CC0 chiptunes.
 - **Fonts:** Kenney Future (CC0), Orbitron (SIL OFL 1.1).
 
 Full attribution is in `../ASSET_LICENSES.md`. Audio was converted to MP3, and sprites were repacked into atlases.

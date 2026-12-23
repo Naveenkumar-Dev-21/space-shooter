@@ -19,6 +19,25 @@ import { Surprise, KIND_COLOR, FROST } from "./winter";
 import { Perk, rollPerks } from "./perks";
 import { hiVis, HIVIS_COLOR } from "../core/quality";
 import { Twist, todaysTwist } from "./twists";
+import { bossPortrait, hasBossArt } from "./bossart";
+import { clearRage } from "./aiart";
+import { flashScale } from "../core/quality";
+
+const INTRO_T = 1.7;
+/** Greedy word wrap by an approximate glyph width (no measuring needed for this short text). */
+function wrapText(_d: Draw, s: string, w: number, size: number): string[] {
+  const per = Math.max(8, Math.floor(w / (size * 0.62)));
+  const out: string[] = [];
+  let cur = "";
+  for (const word of s.split(" ")) {
+    if ((cur + " " + word).trim().length > per) {
+      out.push(cur);
+      cur = word;
+    } else cur = (cur + " " + word).trim();
+  }
+  if (cur) out.push(cur);
+  return out;
+}
 
 /** Jagged lightning between two points (re-randomised every frame so it crackles). */
 export function drawBolt(d: Draw, x0: number, y0: number, x1: number, y1: number, color: RGB, w = 3): void {
@@ -125,6 +144,7 @@ export class World {
   autofire: boolean;
   autoMissiles: boolean;
   reveal: { s: Surprise; t: number; x: number; y: number; isNew: boolean } | null = null;
+  intro: { name: string; title: string; skill: string; theme: RGB; t: number } | null = null; // boss VS splash
   // feel & fairness
   stopT = 0; // hit-stop (simulation freeze, effects keep running)
   dda = 1; // adaptive difficulty: 0.8 (struggling) .. 1.12 (dominating)
@@ -140,8 +160,11 @@ export class World {
   constructor(public scene: Phaser.Scene, public audio: Audio, public bg: Background, public mode: string, shipKey: string, touch: boolean) {
     this.diff = DIFFICULTY[save.data.settings.difficulty] ?? DIFFICULTY.NORMAL;
     this.fx = new FX(scene);
-    this.icy = mode === "whiteout" || mode === "daily" || mode === "prologue";
+    this.icy = mode === "whiteout" || mode === "daily" || mode === "prologue" || mode === "quick";
     this.player = new Player(this, shipKey);
+    clearRage();
+    // a softer start for brand-new pilots: slower enemy bullets for their first two runs
+    if (save.data.stats.runs < 2 && mode !== "bossrush") this.dda = 0.85;
     this.director = new Director(this, mode);
     if (mode === "daily") {
       this.twist = todaysTwist();
@@ -263,7 +286,7 @@ export class World {
     return this.mode === "bossrush" ? this.bossesKilled : 0;
   }
   bossHpScale(): number {
-    const mode: Record<string, number> = { whiteout: 1.3, daily: 1.3, pantheon: 1.35, campaign: 1.3, survival: 1.25, bossrush: 1.35 };
+    const mode: Record<string, number> = { quick: 1.1, whiteout: 1.3, daily: 1.3, pantheon: 1.35, campaign: 1.3, survival: 1.25, bossrush: 1.35 };
     return (mode[this.mode] ?? 1.3) * this.playerPower() * (1 + 0.06 * this.ascension);
   }
   bossFireScale(): number {
@@ -281,6 +304,7 @@ export class World {
   }
   onPlayerDeath(): void {
     this.deaths++;
+    platform.event("player_death", { mode: this.mode, at: this.boss ? this.boss.name : this.director.label, t: Math.round(this.playTime) });
     this.dda = Math.max(0.8, this.dda - 0.07);
   }
   hitstop(sec: number): void {
@@ -365,11 +389,45 @@ export class World {
     this.haptic("warning");
   }
   spawnBoss(b: Boss): void {
+    clearRage();
+    platform.event("boss_reached", { boss: b.name, mode: this.mode, t: Math.round(this.playTime) });
     this.clearAround(220);
     this.boss = b;
     this.enemies.push(b);
-    this.banner(b.name, b.theme, 3, b.skill ? `${b.title}   -   SKILL: ${b.skill.name}  (${b.skill.hint})` : b.title);
+    if (hasBossArt(this.scene, b.name)) {
+      this.intro = { name: b.name, title: b.title, skill: b.skill ? `SKILL: ${b.skill.name}  -  ${b.skill.hint}` : "", theme: b.theme, t: 0 };
+      this.audio.play("explode_big", 0.7);
+    } else this.banner(b.name, b.theme, 3, b.skill ? `${b.title}   -   SKILL: ${b.skill.name}  (${b.skill.hint})` : b.title);
     this.audio.play("voice_fight");
+  }
+  /** Boss VS splash: the painted portrait slams in with its name, title and skill. */
+  drawIntro(d: Draw): void {
+    const it = this.intro;
+    if (!it) return;
+    const t = it.t;
+    const out = Math.min(1, Math.max(0, (INTRO_T - t) / 0.3));
+    const band = Math.min(1, t / 0.15) * out;
+    const cy = H * 0.4;
+    const l = L.OVERTOP;
+    d.rect(l, 0, cy - 170, W, 340, [4, 6, 16], 0.82 * band);
+    d.rect(l, 0, cy - 172, W, 4, it.theme, band);
+    d.rect(l, 0, cy + 168, W, 4, it.theme, band);
+    // portrait slams in from the right
+    const k = Math.min(1, t / 0.22);
+    const px = W + 260 - (W + 260 - W * 0.68) * (1 - (1 - k) ** 3);
+    d.glow(l, px, cy, 240, it.theme, 0.5 * out);
+    bossPortrait(d, l, it.name, px, cy, 330 * (1 + 0.25 * (1 - k)), true, out);
+    if (t > 0.22 && t < 0.32) d.fullscreen(l, [255, 255, 255], 0.35 * (1 - (t - 0.22) / 0.1) * flashScale());
+    // name from the left
+    const k2 = Math.min(1, Math.max(0, (t - 0.25) / 0.2));
+    const nx = -300 + (40 + 300) * (1 - (1 - k2) ** 3);
+    d.text(l, "WARNING  -  BOSS", nx, cy - 120, 14, [255, 90, 90], 0, 0.5, out * k2, "narrow");
+    const words = it.name.split(" ");
+    const lines = it.name.length > 12 && words.length > 1 ? [words.slice(0, Math.ceil(words.length / 2)).join(" "), words.slice(Math.ceil(words.length / 2)).join(" ")] : [it.name];
+    lines.forEach((ln, i) => d.glowText(l, ln, nx, cy - 70 + i * 52, 44, it.theme, 0, 0.5, out * k2, "title"));
+    const k3 = Math.min(1, Math.max(0, (t - 0.45) / 0.2)) * out;
+    d.text(l, it.title.toUpperCase(), 40, cy + 20 + (lines.length - 1) * 40, 15, [220, 225, 240], 0, 0.5, k3, "narrow");
+    if (it.skill) wrapText(d, it.skill, W * 0.42, 13).forEach((ln, i) => d.text(l, ln, 40, cy + 60 + (lines.length - 1) * 40 + i * 18, 13, GOLD, 0, 0.5, k3, "narrow"));
   }
   bossDying(_b: Boss): void {
     this.ebulletsToScore();
@@ -382,6 +440,7 @@ export class World {
     const grade = hits === 0 && b.fightT < 150 ? "S" : hits <= 2 ? "A" : hits <= 5 ? "B" : "C";
     const gradeMult = { S: 2, A: 1.5, B: 1.2, C: 1 }[grade]!;
     this.stats.grades.push([b.name, grade]);
+    platform.event("boss_defeated", { boss: b.name, grade, mode: this.mode, t: Math.round(b.fightT) });
     const g = save.data.grades;
     const order = "SABC";
     if (!g[b.name] || order.indexOf(grade) < order.indexOf(g[b.name])) {
@@ -390,6 +449,7 @@ export class World {
     }
     const key = BOSS_FORM[b.name];
     if (key) this.dropCore(b.x, b.y, key, b.theme);
+    clearRage();
     this.boss = null;
     this.bossesKilled++;
     const pts = Math.floor(b.score * b.power * gradeMult);
@@ -552,6 +612,12 @@ export class World {
     if (this.stopT > 0) {
       this.stopT -= realDt;
       dt *= 0.05;
+    }
+    if (this.intro) {
+      this.intro.t += realDt;
+      if (this.intro.t < 0.3) this.fx.shake(0.02);
+      if (this.intro.t >= INTRO_T) this.intro = null;
+      else dt *= 0.12;
     }
     for (const b of this.bolts) b.t -= realDt;
     for (const s of this.slashes) s.t -= realDt;
@@ -892,6 +958,7 @@ export class World {
     }
     if (this.player.chill > 0) d.tex(L.VIGNETTE, "hurt", W / 2, H / 2, 1, 0, Math.min(1, this.player.chill) * 0.5, 0x9fd8ff).setDisplaySize(W + 20, H + 20);
     this.fx.drawScreen(d);
+    this.drawIntro(d);
     void ADD;
     void faceUp;
     void TAU;

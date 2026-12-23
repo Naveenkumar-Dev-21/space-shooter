@@ -34,6 +34,8 @@ for f in sorted(os.listdir(RAW)):
         continue
     id_ = f[:-4]
     src = os.path.join(RAW, f)
+    if id_ == "cover_art":  # store cover source (tools/make_cover.sh), not game art
+        continue
     if id_ == "player_zero_seq":
         # 3x2 sheet on a flat dark background: split, key the background out from the panel corners, trim
         w, h = map(int, subprocess.run(["magick", "identify", "-format", "%w %h", src], capture_output=True, text=True).stdout.split())

@@ -7,6 +7,7 @@ import { Scout } from "./enemies";
 import { Beam, Bullet } from "./projectiles";
 import { Boss, Part, Script, BOSS_Y } from "./bosses";
 import type { World } from "./world";
+import { setRage } from "./aiart";
 
 const EMBER: RGB = [255, 120, 40];
 const COAL: RGB = [255, 90, 40];
@@ -435,6 +436,7 @@ export class YuleStorm extends RedSleigh {
     } else if (p === 2) {
       w.bg.setTheme("crimson");
       w.fx.doFlash(0.5, [255, 60, 60]);
+      setRage(w.scene, "krampus"); // the rider unleashes too
     }
     if (!this.rider.alive) {
       this.rider.alive = true;

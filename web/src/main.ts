@@ -13,9 +13,14 @@ import { App, Params } from "./ui/scenes";
 
 const BG = ["frost", "aurora", "olympus", "tide", "underworld", "helix", "ember", "abyss", "crimson"];
 
+let shareParams: Record<string, string> | null = null;
 function params(): Params {
   const q = new URLSearchParams(location.search);
+  // a friend's challenge: from the RUN share link, or ?challenge=SCORE&cmode=MODE&cship=SHIP when testing locally
+  const sp = shareParams ?? (q.has("challenge") ? { c: "1", score: q.get("challenge") ?? "0", mode: q.get("cmode") ?? "quick", ship: q.get("cship") ?? "vanguard", day: "" } : null);
+  const score = Number(sp?.score ?? 0);
   return {
+    challenge: sp && score > 0 ? { score, mode: sp.mode ?? "whiteout", ship: sp.ship ?? "vanguard", day: sp.day ?? "" } : null,
     bot: q.has("bot"),
     god: q.has("god"),
     mode: q.get("mode"),
@@ -113,6 +118,7 @@ async function boot(): Promise<void> {
   setHeight(aspect > 1.5 ? Math.round(Math.min(1600, Math.max(1280, W * aspect))) : 1280);
   await Promise.all([loadFonts(), platform.init()]);
   await save.load();
+  shareParams = await platform.launchParams();
   platform.funnel(1, "boot");
   new Phaser.Game({
     type: Phaser.AUTO,

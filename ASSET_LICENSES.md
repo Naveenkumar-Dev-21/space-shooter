@@ -66,7 +66,8 @@ VANGUARD.** Remove that folder before distributing a build, or document its lice
 ## Web version (`web/`)
 The RUN.world web build reuses the same assets listed above. The licenses are unchanged; only the file formats differ:
 - **Sprites:** repacked into texture atlases (`web/public/assets/atlas/`).
-- **Sounds and music:** converted from OGG to MP3 (`web/public/assets/audio/`).
+- **Sounds and music:** sound effects converted from OGG to MP3 (`web/public/assets/audio/`). The web build's music (`web/public/assets/audio/music/`) is no longer the Juhani Junkala pack: it is an original soundtrack generated for this game with the RUN CLI (`rundot generate music`, ElevenLabs), trimmed, faded and loudness-matched; sources in `web/art/music/`.
+- **Painted art:** ships, enemies, bosses, liveries, effects and backgrounds in `web/public/assets/ai/` and `web/public/assets/bg/` were generated for this game with RUN AI image generation from the creator's own HELIX ZERO concept sheet (prompts in `web/art/roster.json`).
 - **Fonts:** copied unchanged (`web/public/assets/fonts/`). Orbitron remains under the SIL OFL 1.1; see `assets/licenses/`.
 - **Generated in code:**
   - the portrait nebula backgrounds (`web/public/assets/bg/`)

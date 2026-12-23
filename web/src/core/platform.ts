@@ -80,6 +80,17 @@ export const platform = {
     }
   },
 
+  /** Params of the share link this session was opened from (null when it wasn't opened from one). */
+  async launchParams(): Promise<Record<string, string> | null> {
+    try {
+      if (!api?.app?.resolveLaunchIntent) return null;
+      const intent = await api.app.resolveLaunchIntent({ maxWaitMs: 800 });
+      return intent?.kind === "share" && intent.params ? (intent.params as Record<string, string>) : null;
+    } catch {
+      return null;
+    }
+  },
+
   // ---- leaderboards -------------------------------------------------------------------
   async submitScore(mode: string, score: number, duration: number, meta: Record<string, unknown>): Promise<number | null> {
     if (!api?.leaderboard) return null;

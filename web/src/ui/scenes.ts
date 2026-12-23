@@ -19,7 +19,9 @@ import { FORMS, formInfo } from "../game/forms";
 import { BOSS_FORM } from "../game/world";
 import { LIVERIES, liveryAvailable, applyLiveries } from "../game/aiart";
 import { todaysTwist, resetIn } from "../game/twists";
+import { todaysMissions, missionDone, missionProgress, recordRun } from "../game/missions";
 import { makeShareCard } from "./sharecard";
+import { bossPortrait } from "../game/bossart";
 import { SURPRISES, KIND_COLOR } from "../game/winter";
 import { BOSS_SKILLS, SKILL_HINT } from "../game/bosses";
 import { HUD, Insets } from "./hud";
@@ -45,7 +47,14 @@ export abstract class Scene {
   }
 }
 
+export interface Challenge {
+  score: number;
+  mode: string;
+  ship: string;
+  day: string;
+}
 export interface Params {
+  challenge: Challenge | null;
   bot: boolean;
   god: boolean;
   mode: string | null;
@@ -62,6 +71,7 @@ export class App {
   cur: Scene;
   insets: Insets = { top: 0, bottom: 0 };
   fps = 60;
+  challenge: Challenge | null = null; // accepted friend challenge (target score)
   constructor(public scene: Phaser.Scene, public params: Params) {
     this.d = new Draw(scene);
     this.inp = new InputMgr(scene);
@@ -79,7 +89,10 @@ export class App {
     });
     const ship = params.ship && SHIPS[params.ship] && (params.bot || save.shipUnlocked(params.ship)) ? params.ship : "vanguard";
     if (params.mode && (MODES[params.mode] || params.mode === "prologue")) this.start(params.mode, params.mode === "prologue" ? "zero" : ship);
-    else if (!save.data.prologue && save.data.stats.runs === 0 && !params.bot) this.goto(new PlayScene(this, "prologue", "zero"));
+    else if (params.challenge && MODES[params.challenge.mode]) {
+      platform.event("challenge_opened", { mode: params.challenge.mode });
+      this.goto(new ChallengeScene(this, params.challenge));
+    } else if (!save.data.prologue && save.data.stats.runs === 0 && !params.bot) this.goto(new PlayScene(this, "prologue", "zero"));
   }
   refreshInsets(): void {
     const sa = platform.safeArea();
@@ -152,12 +165,15 @@ function cycle<T extends string>(opts: readonly T[], cur: T, dir: number): T {
 }
 
 // ===============================================================================================
+let titleIntroDone = false;
 class TitleScene extends Scene {
+  introSting = false;
   pose = 0;
   poseT = 0;
   menu: Menu;
   constructor(app: App) {
     super(app);
+    app.challenge = null;
     app.audio.music("title");
     app.bg.setTheme("frost");
     app.bg.snow = 0.45;
@@ -165,10 +181,11 @@ class TitleScene extends Scene {
     const dailyBest = save.data.daily.day === todayKey() ? save.data.daily.best : 0;
     this.menu = new Menu([
       { label: "PLAY WHITEOUT", sub: "THE SNOW SURPRISE CAMPAIGN", primary: true, color: ICE, action: () => app.goto(new ShipScene(app, "whiteout")) },
+      { label: "QUICK STORM", sub: "3 MINUTES  -  ONE WAVE, ONE BOSS", color: [120, 230, 255], action: () => app.goto(new ShipScene(app, "quick")) },
       { label: "PANTHEON", sub: "GREEK & NORSE GODS", color: [255, 215, 110], action: () => app.goto(new ShipScene(app, "pantheon")) },
       { label: "DAILY STORM", sub: `TWIST: ${todaysTwist().name}  -  ${dailyBest ? `BEST ${dailyBest.toLocaleString("en-US")}` : `NEW STORM IN ${resetIn()}`}`, color: AURORA, action: () => app.goto(new ShipScene(app, "daily")) },
       { label: "MORE MODES", sub: "CAMPAIGN  /  SURVIVAL  /  BOSS RUSH", action: () => app.goto(new ModeScene(app)) },
-    ], W / 2, H * 0.53, 560, 76, 12);
+    ], W / 2, H * 0.5, 560, 66, 10);
   }
   update(dt: number): void {
     super.update(dt);
@@ -188,10 +205,10 @@ class TitleScene extends Scene {
     d.glowText(L.OVER, "VANGUARD", W / 2, top + 212, 52, [190, 120, 255], 0.5, 0.5, pulse, "title");
     d.glowText(L.OVER, SUBTITLE, W / 2, top + 290, 64, ICE, 0.5, 0.5, 1, "title");
     d.text(L.OVER, "SOMETHING IS WAITING IN THE SNOW", W / 2, top + 340, 16, [170, 200, 235], 0.5, 0.5, 1, "narrow");
-    this.drawHero(d, W / 2, H * 0.42);
+    if (!this.drawIntro(d, W / 2, H * 0.4)) this.drawHero(d, W / 2, H * 0.42);
     this.menu.draw(d, this.inp, this.audio, L.OVER, this.t);
     // secondary row
-    const y = H * 0.53 + 4 * 88 + 8;
+    const y = H * 0.5 + 5 * 76 + 8;
     const sw = 168;
     const items: [string, string, () => void][] = [
       ["CODEX", `${codexFound()}/${CODEX.length}  -  BOSSES`, () => app.goto(new CodexScene(app))],
@@ -206,9 +223,11 @@ class TitleScene extends Scene {
       }
     });
     const y2 = y + 80;
-    const items2: [string, () => void][] = [["HOW TO PLAY", () => app.goto(new HowToScene(app))], ["CREDITS", () => app.goto(new CreditsScene(app))]];
+    const ms = todaysMissions();
+    const done = ms.filter(missionDone).length;
+    const items2: [string, () => void][] = [[`MISSIONS ${done}/${ms.length}`, () => app.goto(new MissionsScene(app))], ["HOW TO PLAY", () => app.goto(new HowToScene(app))], ["CREDITS", () => app.goto(new CreditsScene(app))]];
     items2.forEach(([lab, act], i) => {
-      const r: Rect = { x: W / 2 - 260 + i * 270, y: y2, w: 250, h: 52 };
+      const r: Rect = { x: W / 2 - (sw * 3 + 24) / 2 + i * (sw + 12), y: y2, w: sw, h: 52 };
       if (button(d, this.inp, L.OVER, r, lab, { size: 16 }, this.t)) {
         this.audio.play("ui_select");
         act();
@@ -228,7 +247,7 @@ class TitleScene extends Scene {
         app.goto(new GiftScene(app));
       }
     } else if (save.data.gift.pending) {
-      const g = GIFTS.find((x) => x.id === save.data.gift.pending);
+      const g = [...GIFTS, STARFALL].find((x) => x.id === save.data.gift.pending);
       if (g) d.text(L.OVER, `READY: ${g.name}`, W - 24, top + 30, 12, GOLD, 1, 0.5, 1, "narrow");
     }
     d.text(L.OVER, platform.available ? "RUN.world" : "", 24, H - app.insets.bottom - 18, 11, DIM, 0, 0.5, 1, "narrow");
@@ -238,6 +257,61 @@ class TitleScene extends Scene {
       d.text(L.OVER, `FLIGHT POINTS ${save.data.flight.points}   -   NEXT SHIP: ${nx.name} AT ${nx.need}`, W / 2, fy - 14, 12, [255, 200, 140], 0.5, 0.5, 1, "narrow");
       bar(d, L.OVER, { x: W / 2 - 160, y: fy, w: 320, h: 6 }, save.data.flight.points / nx.need, [255, 170, 90]);
     } else d.text(L.OVER, "ALL SHIPS UNLOCKED  -  HELIX ZERO IS YOURS", W / 2, fy - 8, 12, GOLD, 0.5, 0.5, 1, "narrow");
+  }
+  /** Once per session: HELIX ZERO streaks in, transforms and strikes its sword pose. Returns false when done. */
+  drawIntro(d: Draw, x: number, y: number): boolean {
+    const tx = this.app.scene.textures;
+    if (titleIntroDone || !tx.exists("ai_player_zero") || !tx.exists("ai_player_zero_mecha")) return false;
+    const t = this.t;
+    const END = 3.6;
+    if (t > END) {
+      titleIntroDone = true;
+      return false;
+    }
+    const fit = (key: string, hgt: number, xx: number, yy: number, a: number) => {
+      if (!tx.exists(key) || a <= 0.01) return;
+      const im = tx.get(key).getSourceImage() as HTMLImageElement;
+      d.tex(L.OVER, key, xx, yy, hgt / im.height, 0, a);
+    };
+    const out = Math.min(1, (END - t) / 0.4);
+    if (t < 1.0) {
+      // the jet warps in out of the storm (it never crosses the menu)
+      const k = 1 - (1 - t / 1.0) ** 3;
+      const yy = y + 90 * (1 - k);
+      for (let i = 1; i < 6; i++) d.glow(L.OVER, x, yy + i * 22 * k, (50 - i * 6) * k, [120, 200, 255], 0.35 * k);
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        const r0 = 260 * (1 - k);
+        d.line(L.OVER, x + Math.cos(a) * r0, yy + Math.sin(a) * r0 * 0.6, x + Math.cos(a) * (r0 + 60), yy + Math.sin(a) * (r0 + 60) * 0.6, 2, ICE, 0.4 * (1 - k), true);
+      }
+      fit("ai_player_zero", 40 + 110 * k, x, yy, Math.min(1, t * 4));
+      if (t > 0.05 && t < 0.1) this.audio.play("dash");
+      return true;
+    }
+    const frames = ["ai_player_zero", "ai_zero_seq2", "ai_zero_seq3", "ai_zero_seq4", "ai_player_zero_mecha"].filter((k) => tx.exists(k));
+    const mk = Math.min(1, (t - 1.0) / 0.9);
+    const f = mk * (frames.length - 1);
+    const i0 = Math.min(frames.length - 2, Math.floor(f));
+    const ft = f - i0;
+    const hgt = 150 + 60 * mk;
+    const bob = Math.sin(t * 2.4) * 5;
+    d.glow(L.OVER, x, y, 140 + 90 * mk, mk < 1 ? [140, 220, 255] : [255, 90, 110], 0.4 * out);
+    fit(frames[i0], hgt, x, y + bob, (1 - ft) * out);
+    fit(frames[i0 + 1], hgt, x, y + bob, ft * out);
+    if (mk >= 1) {
+      const k2 = Math.min(1, (t - 1.9) / 0.25);
+      if (t < 2.05) {
+        d.fullscreen(L.OVER, [255, 255, 255], 0.35 * (1 - k2) * (save.data.settings.reducedFlash ? 0.3 : 1));
+        if (!this.introSting) {
+          this.introSting = true;
+          this.audio.transformSting(true);
+          this.app.bg.boost = 1;
+        }
+      }
+      d.text(L.OVER, "HELIX ZERO  -  THE FINAL MACHINE", x, y + 122, 13, [255, 90, 110], 0.5, 0.5, k2 * out, "narrow");
+    }
+    if (this.inp.anyTap() && t > 0.3) titleIntroDone = true;
+    return true;
   }
   drawHero(d: Draw, x: number, y: number): void {
     const ship = SHIPS[save.data.lastShip] ?? SHIPS.vanguard;
@@ -274,14 +348,41 @@ class TitleScene extends Scene {
 }
 
 // ===============================================================================================
+const STARFALL = { id: "starfall", name: "STARFALL CRATE", desc: "Weapon level 2, +2 nova bombs and 60% Overdrive on your next run", icon: "ui/powerups/things_gold" };
 class GiftScene extends Scene {
   opened = false;
   newShips: string[] = [];
   gift = GIFTS[0];
+  door: number; // 0..6 on the Snow Calendar; door 7 (index 6) is the big one
   constructor(app: App) {
     super(app);
     rng.seed(daySeed() ^ 0x5bd1e995);
-    this.gift = rng.pick(GIFTS);
+    this.door = save.data.gift.total % 7;
+    this.gift = this.door === 6 ? STARFALL : rng.pick(GIFTS);
+  }
+  drawCalendar(d: Draw, y: number): void {
+    const n = 7;
+    const dw = 82;
+    const gap = 10;
+    const x0 = W / 2 - (n * dw + (n - 1) * gap) / 2;
+    for (let i = 0; i < n; i++) {
+      const r: Rect = { x: x0 + i * (dw + gap), y, w: dw, h: 96 };
+      const past = i < this.door || (i === this.door && this.opened);
+      const today = i === this.door;
+      const big = i === 6;
+      const col: RGB = big ? GOLD : today ? ICE : past ? [120, 200, 160] : DIM;
+      const pulse = today && !this.opened ? 0.6 + 0.4 * Math.sin(this.t * 5) : 1;
+      // the door swings open (squashes sideways) when today's gift is opened
+      const swing = today && this.opened ? Math.max(0, 1 - this.t * 3) : past ? 0 : 1;
+      panel(d, L.OVER, r, col, 0.8 * pulse, today ? 3 : 1, today);
+      if (swing > 0.02) {
+        d.rect(L.OVER, r.x + 4, r.y + 4, (r.w - 8) * swing, r.h - 8, big ? [70, 50, 20] : [20, 30, 56], 0.95, 4);
+        d.text(L.OVER, String(i + 1), r.x + 4 + ((r.w - 8) * swing) / 2, r.y + r.h / 2 - 6, 28, col, 0.5, 0.5, swing, "title");
+        if (big) d.text(L.OVER, "BIG", r.x + 4 + ((r.w - 8) * swing) / 2, r.y + r.h - 18, 11, GOLD, 0.5, 0.5, swing, "narrow");
+      } else if (big) d.img(L.OVER, "ui/powerups/star_gold", r.x + r.w / 2, r.y + r.h / 2, 1.1);
+      else d.tex(L.OVER, "gift_red", r.x + r.w / 2, r.y + r.h / 2, 0.32);
+    }
+    d.text(L.OVER, "SNOW CALENDAR  -  ONE DOOR A DAY, DOOR 7 IS THE BIG ONE", W / 2, y + 118, 12, GREY, 0.5, 0.5, 1, "narrow");
   }
   open(): void {
     if (this.opened) return;
@@ -295,7 +396,8 @@ class GiftScene extends Scene {
     g.total++;
     g.pending = this.gift.id;
     save.touch();
-    this.newShips = save.addFlightPoints(1);
+    this.newShips = save.addFlightPoints(this.door === 6 ? 3 : 1);
+    if (this.door === 6) this.audio.play("voice_congrats");
     this.audio.play("powerup");
     this.audio.play("voice_powerup");
     platform.haptic("success");
@@ -304,8 +406,9 @@ class GiftScene extends Scene {
   draw(d: Draw): void {
     backdrop(this.app, d, this.app.scene.game.loop.delta / 1000, 0.5);
     header(d, L.OVER, "DAILY GIFT", this.opened ? `DAY ${save.data.gift.streak} STREAK` : "A NEW PRESENT EVERY DAY", this.app.insets.top + 120, GOLD);
+    this.drawCalendar(d, this.app.insets.top + 190);
     const cx = W / 2;
-    const cy = H * 0.45;
+    const cy = H * 0.5;
     if (!this.opened) {
       const wob = Math.sin(this.t * 10) * 0.08 * (1 + Math.sin(this.t * 2));
       d.glow(L.OVER, cx, cy, 200, GOLD, 0.35 + 0.15 * Math.sin(this.t * 4));
@@ -323,7 +426,7 @@ class GiftScene extends Scene {
       d.img(L.OVER, this.gift.icon, cx, cy, 3 * k);
       d.glowText(L.OVER, this.gift.name, cx, cy + 140, 34, GOLD, 0.5, 0.5, k, "title");
       d.text(L.OVER, this.gift.desc, cx, cy + 190, 17, [220, 230, 250], 0.5, 0.5, k, "narrow");
-      d.text(L.OVER, "+1 FLIGHT POINT   -   Come back tomorrow for another gift!", cx, cy + 236, 14, GREY, 0.5, 0.5, k, "narrow");
+      d.text(L.OVER, `+${this.door === 6 ? 3 : 1} FLIGHT POINT${this.door === 6 ? "S" : ""}   -   Come back tomorrow for the next door!`, cx, cy + 236, 14, GREY, 0.5, 0.5, k, "narrow");
       this.newShips.forEach((n, i) => d.glowText(L.OVER, `NEW SHIP UNLOCKED: ${n}`, cx, cy + 280 + i * 34, 20, GOLD, 0.5, 0.5, k, "ui"));
       const r = { x: W / 2 - 220, y: H * 0.78, w: 440, h: 80 };
       if (button(d, this.inp, L.OVER, r, "PLAY WHITEOUT", { primary: true, color: ICE }, this.t)) {
@@ -347,10 +450,10 @@ class ModeScene extends Scene {
   draw(d: Draw): void {
     backdrop(this.app, d, this.app.scene.game.loop.delta / 1000, 0.45);
     header(d, L.OVER, "SELECT MODE", "Choose your mission", this.app.insets.top + 120);
-    const h = 150;
+    const h = Math.min(150, (H - this.app.insets.top - this.app.insets.bottom - 230) / MODE_ORDER.length - 12);
     MODE_ORDER.forEach((key, i) => {
       const m = MODES[key];
-      const r: Rect = { x: 50, y: this.app.insets.top + 210 + i * (h + 16), w: W - 100, h };
+      const r: Rect = { x: 50, y: this.app.insets.top + 200 + i * (h + 12), w: W - 100, h };
       const focus = i === this.index && !this.inp.touchMode;
       const best = save.best(key);
       if (button(d, this.inp, L.OVER, r, "", { focused: focus, color: m.color }, this.t)) {
@@ -361,7 +464,7 @@ class ModeScene extends Scene {
       d.img(L.OVER, m.icon, r.x + 75, r.y + h / 2, 100 / fw);
       d.text(L.OVER, m.name, r.x + 150, r.y + 32, 26, m.color, 0, 0.5, 1, "ui");
       const desc = key === "daily" ? `${m.desc} Today's twist: ${todaysTwist().name} - ${todaysTwist().desc} New storm in ${resetIn().toLowerCase()}.` : m.desc;
-      wrap(d, desc, r.w - 180, 14, "narrow").slice(0, 4).forEach((ln, j) => d.text(L.OVER, ln, r.x + 150, r.y + 62 + j * 19, 14, [200, 210, 235], 0, 0.5, 1, "narrow"));
+      wrap(d, desc, r.w - 180, 13, "narrow").slice(0, Math.floor((h - 50) / 18)).forEach((ln, j) => d.text(L.OVER, ln, r.x + 150, r.y + 58 + j * 18, 13, [200, 210, 235], 0, 0.5, 1, "narrow"));
       if (best) d.text(L.OVER, `BEST ${best.toLocaleString("en-US")}`, r.x + r.w - 20, r.y + 30, 13, GOLD, 1, 0.5, 1, "narrow");
     });
     backButton(this, d, () => this.app.goto(new TitleScene(this.app)));
@@ -501,6 +604,8 @@ export class PlayScene extends Scene {
   ended = false;
   perkIndex = 0;
   prologue: boolean;
+  target = 0; // friend-challenge score to beat
+  beaten = false;
   pro = { mecha: false, od: false, titan: false, titanOn: false, endT: 0 };
   constructor(app: App, public mode: string, public ship: string) {
     super(app);
@@ -509,6 +614,7 @@ export class PlayScene extends Scene {
     this.world = new World(app.scene, app.audio, app.bg, mode, ship, app.inp.touchMode || app.params.bot);
     this.bot = app.params.bot ? new Bot() : null;
     this.prologue = mode === "prologue";
+    if (app.challenge && app.challenge.mode === mode) this.target = app.challenge.score;
     if (!this.prologue) this.applyGift();
     const w = this.world;
     if (app.params.god) w.player.lives = 99;
@@ -538,7 +644,12 @@ export class PlayScene extends Scene {
       p.maxShield += 40;
       p.shield = p.maxShield;
     } else if (g === "form") p.addForm(rng.pick(Object.keys(FORMS)));
-    const gift = GIFTS.find((x) => x.id === g);
+    else if (g === "starfall") {
+      p.weapons[p.weapon] = 2;
+      p.bombs += 2;
+      p.tf.meter = 60;
+    }
+    const gift = [...GIFTS, STARFALL].find((x) => x.id === g);
     if (gift) this.world.fx.text(W / 2, H * 0.6, `GIFT: ${gift.name}`, GOLD, 22, 3, -20);
     save.data.gift.pending = "";
     save.touch();
@@ -600,6 +711,12 @@ export class PlayScene extends Scene {
       this.updatePrologue(dt);
       return;
     }
+    if (this.target && !this.beaten && w.score >= this.target) {
+      this.beaten = true;
+      w.banner("CHALLENGE BEATEN!", GOLD, 2.4, "KEEP GOING FOR A BIGGER LEAD", true);
+      this.audio.play("voice_highscore");
+      w.fx.doFlash(0.3, GOLD);
+    }
     if (!save.data.tutorial && w.director.waveNo >= 2) {
       save.data.tutorial = true;
       save.touch();
@@ -625,6 +742,7 @@ export class PlayScene extends Scene {
     const w = this.world;
     w.draw(d);
     this.hud.draw(d, w, this.inp, this.paused ? 0 : this.app.scene.game.loop.delta / 1000, this.app.insets, save.data.settings.showFps ? this.app.fps : null);
+    if (this.target) this.drawTarget(d);
     if (this.prologue) this.drawPrologue(d);
     else if (!save.data.tutorial && w.mode !== "bossrush") this.drawTutorial(d);
     if (w.perkOffer) this.drawPerks(d);
@@ -693,6 +811,15 @@ export class PlayScene extends Scene {
       this.endPrologue();
     }
   }
+  drawTarget(d: Draw): void {
+    const w = this.world;
+    // right column, under the stage label (the boss bar owns the full-width row below)
+    const y = this.app.insets.top + 72;
+    const f = Math.min(1, w.score / this.target);
+    const col: RGB = this.beaten ? GOLD : [255, 150, 120];
+    d.text(L.HUD, this.beaten ? "CHALLENGE BEATEN" : `BEAT ${this.target.toLocaleString("en-US")}`, W - 84, y, 12, col, 1, 0.5, 1, "narrow");
+    bar(d, L.HUD, { x: W - 84 - 170, y: y + 10, w: 170, h: 5 }, f, col);
+  }
   drawTutorial(d: Draw): void {
     const t = this.world.playTime;
     for (const [a, b, touch, key] of TUTORIAL) {
@@ -735,6 +862,44 @@ export class PlayScene extends Scene {
       d.text(L.OVERTOP, `${f.name}  LV${f.level}`, 80, yy, 15, f.color, 0, 0.5, 1, "ui");
       d.text(L.OVERTOP, `${f.strikeNote}  |  ${f.bulwarkNote}`, 80, yy + 18, 11, [170, 185, 215], 0, 0.5, 1, "narrow");
     });
+  }
+}
+
+// ===============================================================================================
+class ChallengeScene extends Scene {
+  constructor(app: App, public c: Challenge) {
+    super(app);
+    app.audio.music("title");
+    app.bg.setTheme("frost");
+    app.bg.snow = 0.5;
+  }
+  draw(d: Draw): void {
+    backdrop(this.app, d, this.app.scene.game.loop.delta / 1000, 0.5);
+    const top = this.app.insets.top;
+    const k = Math.min(1, this.t * 2);
+    const m = MODES[this.c.mode];
+    const ship = SHIPS[this.c.ship] ?? SHIPS.vanguard;
+    header(d, L.OVER, "CHALLENGE!", "A PILOT SENT YOU THEIR SCORE  -  CAN YOU BEAT IT?", top + 120, GOLD);
+    const cy = H * 0.36;
+    d.glow(L.OVER, W / 2, cy, 200, ship.color, 0.4);
+    d.img(L.OVER, ship.sprite, W / 2, cy + Math.sin(this.t * 2) * 6, (ship.mecha ? 0.6 : 1.4) * (0.8 + 0.2 * k));
+    d.text(L.OVER, `FLOWN IN ${ship.name}`, W / 2, cy + 120, 15, ship.color, 0.5, 0.5, k, "narrow");
+    d.text(L.OVER, "SCORE TO BEAT", W / 2, H * 0.53, 16, GREY, 0.5, 0.5, k, "narrow");
+    d.glowText(L.OVER, this.c.score.toLocaleString("en-US"), W / 2, H * 0.53 + 56, 60, WHITE, 0.5, 0.5, k, "title");
+    d.text(L.OVER, m.name, W / 2, H * 0.53 + 116, 22, m.color, 0.5, 0.5, k, "ui");
+    const r = { x: W / 2 - 230, y: H * 0.72, w: 460, h: 84 };
+    if (button(d, this.inp, L.OVER, r, "ACCEPT CHALLENGE", { primary: true, color: GOLD, size: 22, sub: "PICK YOUR SHIP" }, this.t) || this.inp.pressedConfirm()) {
+      this.audio.play("ui_select");
+      this.app.challenge = this.c;
+      platform.event("challenge_accepted", { mode: this.c.mode });
+      this.app.goto(new ShipScene(this.app, this.c.mode));
+    }
+    const r2 = { x: W / 2 - 140, y: r.y + 100, w: 280, h: 56 };
+    if (button(d, this.inp, L.OVER, r2, "NOT NOW", { size: 16 }, this.t) || this.backPressed()) {
+      this.audio.play("ui_back");
+      if (!save.data.prologue && save.data.stats.runs === 0) this.app.goto(new PlayScene(this.app, "prologue", "zero"));
+      else this.app.goto(new TitleScene(this.app));
+    }
   }
 }
 
@@ -789,6 +954,8 @@ class ResultsScene extends Scene {
   submitted = false;
   shared = false;
   sharing = false;
+  tickT = 0;
+  stamped = new Set<number>();
   reached: string;
   flightMsgs: string[] = [];
   unlocked: string[] = [];
@@ -809,6 +976,12 @@ class ResultsScene extends Scene {
       pts++;
       this.flightMsgs.push("+1 FLIGHT POINT  (DAILY STORM FLOWN)");
     }
+    if (!app.params.bot)
+      for (const m of recordRun(w, play.mode)) {
+        pts++;
+        this.flightMsgs.push(`MISSION COMPLETE: ${m.text.toUpperCase()}  +1 FLIGHT POINT`);
+        platform.event("mission_complete", { id: m.id });
+      }
     if (pts && !app.params.bot) this.unlocked = save.addFlightPoints(pts);
     if (this.unlocked.length) app.audio.play("voice_levelup");
     this.reached = w.result === "victory" ? "VICTORY" : w.director.label || "-";
@@ -834,7 +1007,7 @@ class ResultsScene extends Scene {
     this.sharing = true;
     const title = "HELIX VANGUARD: WHITEOUT";
     const msg = `I scored ${w.score.toLocaleString("en-US")} in ${MODES[this.play.mode].name}. Can you beat me?`;
-    const params = { mode: this.play.mode, score: String(w.score) };
+    const params = { c: "1", mode: this.play.mode, score: String(w.score), ship: this.play.ship, day: todayKey() };
     try {
       const rank = this.globalRank ? `GLOBAL RANK #${this.globalRank}` : this.rank === 1 ? "NEW PERSONAL BEST" : "";
       const blob = await makeShareCard(this.app.scene, w, { mode: this.play.mode, ship: this.play.ship, reached: this.reached, victory: w.result === "victory", rank });
@@ -853,9 +1026,35 @@ class ResultsScene extends Scene {
     const r: Rect = { x: 40, y: this.app.insets.top + 190, w: W - 80, h: 470 };
     panel(d, L.OVER, r, victory ? GOLD : CYAN, 0.8);
     d.text(L.OVER, "SCORE", W / 2, r.y + 34, 14, GREY, 0.5, 0.5, 1, "narrow");
-    d.glowText(L.OVER, w.score.toLocaleString("en-US"), W / 2, r.y + 80, 52, WHITE, 0.5, 0.5, 1, "title");
+    // the score counts up, then a gold burst if it's a new best
+    const ck = Math.min(1, this.t / 1.3);
+    const shown = Math.round(w.score * (1 - (1 - ck) ** 3));
+    if (ck < 1 && this.t - this.tickT > 0.07) {
+      this.tickT = this.t;
+      this.audio.play("ui_move", 0.5);
+    }
+    const best = this.rank === 1 && w.score > 0;
+    if (best && ck >= 1) {
+      const bt = this.t - 1.3;
+      const bk = Math.min(1, bt * 4);
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2 + this.t * 0.6;
+        d.line(L.OVER, W / 2, r.y + 80, W / 2 + Math.cos(a) * 260 * bk, r.y + 80 + Math.sin(a) * 120 * bk, 3, GOLD, 0.18, true);
+      }
+      d.glow(L.OVER, W / 2, r.y + 80, 220 * bk, GOLD, 0.35);
+      if (bt < 0.05) {
+        this.audio.play("powerup");
+        this.app.bg.boost = 1;
+      }
+    }
+    d.glowText(L.OVER, shown.toLocaleString("en-US"), W / 2, r.y + 80, 52 * (ck >= 1 && best ? 1 + 0.06 * Math.max(0, 1 - (this.t - 1.3) * 4) : 1), best && ck >= 1 ? GOLD : WHITE, 0.5, 0.5, 1, "title");
     const rankS = this.globalRank ? `GLOBAL RANK #${this.globalRank}` : this.rank === 1 ? "NEW PERSONAL BEST!" : this.rank ? `#${this.rank} OF YOUR RUNS` : "";
-    d.text(L.OVER, rankS, W / 2, r.y + 126, 18, this.rank === 1 || this.globalRank ? GOLD : CYAN, 0.5, 0.5, 1, "ui");
+    const tgt = this.play.target;
+    if (tgt && ck < 1) d.text(L.OVER, `TARGET ${tgt.toLocaleString("en-US")}`, W / 2, r.y + 126, 16, GREY, 0.5, 0.5, 1, "ui");
+    else if (tgt) {
+      const won = w.score >= tgt;
+      d.glowText(L.OVER, won ? "CHALLENGE WON!" : `SO CLOSE  -  ${Math.floor((w.score / tgt) * 100)}% OF ${tgt.toLocaleString("en-US")}`, W / 2, r.y + 126, won ? 22 : 16, won ? GOLD : [255, 150, 120], 0.5, 0.5, 1, "ui");
+    } else d.text(L.OVER, rankS, W / 2, r.y + 126, 18, this.rank === 1 || this.globalRank ? GOLD : CYAN, 0.5, 0.5, 1, "ui");
     const rows: [string, string][] = [
       ["REACHED", this.reached],
       ["ENEMIES DESTROYED", String(w.kills)],
@@ -879,7 +1078,15 @@ class ResultsScene extends Scene {
       gs.forEach(([name, g], i) => {
         const gx = r.x + 20 + gw * (i + 0.5);
         const gc: RGB = g === "S" ? GOLD : g === "A" ? [120, 255, 170] : g === "B" ? CYAN : [200, 200, 220];
-        d.text(L.OVER, g, gx, r.y + r.h + 8, 22, gc, 0.5, 0, 1, "title");
+        // grades stamp in one by one
+        const st = this.t - 1.4 - i * 0.22;
+        if (st < 0) return;
+        if (!this.stamped.has(i)) {
+          this.stamped.add(i);
+          this.audio.play(g === "S" ? "powerup" : "armor", 0.7);
+        }
+        const sk = Math.min(1, st / 0.14);
+        d.text(L.OVER, g, gx, r.y + r.h + 8 + 12 * (1 - sk), 22 * (1 + 1.6 * (1 - sk)), gc, 0.5, 0, sk, "title");
         d.text(L.OVER, name.split(" ")[0].slice(0, 8), gx, r.y + r.h + 36, 9, GREY, 0.5, 0, 1, "narrow");
       });
     }
@@ -976,33 +1183,7 @@ class CodexScene extends Scene {
 interface CodexBossView {
   drawBosses(d: Draw): void;
 }
-/** Painted portrait for each boss in the gallery (YULE STORM is drawn as the sleigh with Krampus aboard). */
-const BOSS_ART: Record<string, string> = {
-  "DREADNOUGHT VX-9": "boss_dreadnought", "GEMINI TWINS": "boss_gemini_prime", "CITADEL ARRAY": "boss_citadel",
-  LEVIATHAN: "boss_leviathan_head", "MIRAGE ENGINE": "boss_mirage", "HIVE QUEEN": "boss_hivequeen",
-  "ARES-7 WARFRAME": "boss_ares_berserk", "OMEGA SINGULARITY": "boss_omega_core", ZEUS: "boss_zeus", POSEIDON: "boss_poseidon",
-  HADES: "boss_hades", ODIN: "boss_odin", THOR: "boss_thor", FENRIR: "boss_fenrir", "SNOW GLOBE": "boss_snowglobe",
-  KRAMPUS: "boss_krampus", "GLACIER MAW": "boss_glaciermaw_titan", "THE RED SLEIGH": "boss_sleigh", "YULE STORM": "boss_sleigh",
-};
 const GRADE_COLOR = (g?: string): RGB => (g === "S" ? GOLD : g === "A" ? [120, 255, 170] : g === "B" ? CYAN : g ? [200, 200, 220] : DIM);
-
-/** Draw a boss portrait fitted into a `size` box; undefeated bosses are dark silhouettes. */
-function bossPortrait(d: Draw, l: L, name: string, x: number, y: number, size: number, known: boolean, alpha = 1): boolean {
-  const key = "ai_" + (BOSS_ART[name] ?? "");
-  const tx = d.scene.textures;
-  if (!tx.exists(key)) return false;
-  const src = tx.get(key).getSourceImage() as HTMLImageElement;
-  const k = size / Math.max(src.width, src.height);
-  if (known) d.tex(l, key, x, y, k, 0, alpha);
-  else d.flash(l, key, x, y, k, 0, 0.92 * alpha, 0x161a2a, key);
-  if (name === "YULE STORM" && tx.exists("ai_boss_krampus")) {
-    const ks = tx.get("ai_boss_krampus").getSourceImage() as HTMLImageElement;
-    const kk = (size * 0.55) / Math.max(ks.width, ks.height);
-    if (known) d.tex(l, "ai_boss_krampus", x - size * 0.12, y - size * 0.2, kk, 0, alpha);
-    else d.flash(l, "ai_boss_krampus", x - size * 0.12, y - size * 0.2, kk, 0, 0.92 * alpha, 0x161a2a, "ai_boss_krampus");
-  }
-  return true;
-}
 
 (CodexScene.prototype as unknown as CodexBossView).drawBosses = function (this: CodexScene, d: Draw): void {
   const names = Object.keys(BOSS_SKILLS);
@@ -1081,7 +1262,7 @@ const BOSS_THEME = (n: string): RGB => {
 };
 
 class LeaderboardScene extends Scene {
-  tabs = ["whiteout", "pantheon", "daily", "campaign", "survival", "bossrush"];
+  tabs = ["whiteout", "quick", "pantheon", "daily", "campaign", "survival", "bossrush"];
   tab: number;
   data: { entries: LbEntry[]; myRank: number | null } | null = null;
   loading = false;
@@ -1203,6 +1384,32 @@ class SettingsScene extends Scene {
 }
 
 // ===============================================================================================
+class MissionsScene extends Scene {
+  draw(d: Draw): void {
+    backdrop(this.app, d, this.app.scene.game.loop.delta / 1000, 0.55);
+    const top = this.app.insets.top;
+    header(d, L.OVER, "DAILY MISSIONS", `NEW MISSIONS IN ${resetIn()}   -   +1 FLIGHT POINT EACH`, top + 120, AURORA);
+    todaysMissions().forEach((m, i) => {
+      const r: Rect = { x: 40, y: top + 210 + i * 150, w: W - 80, h: 130 };
+      const done = missionDone(m);
+      const p = missionProgress(m);
+      panel(d, L.OVER, r, done ? GOLD : m.color, 0.8, 2, done);
+      d.text(L.OVER, done ? "COMPLETE" : `MISSION ${i + 1}`, r.x + 24, r.y + 28, 13, done ? GOLD : GREY, 0, 0.5, 1, "narrow");
+      d.text(L.OVER, m.text.toUpperCase(), r.x + 24, r.y + 62, 20, done ? GOLD : WHITE, 0, 0.5, 1, "ui");
+      bar(d, L.OVER, { x: r.x + 24, y: r.y + 92, w: r.w - 170, h: 12 }, p / m.goal, done ? GOLD : m.color);
+      d.text(L.OVER, `${p} / ${m.goal}`, r.x + r.w - 24, r.y + 98, 16, done ? GOLD : WHITE, 1, 0.5, 1, "ui");
+    });
+    d.text(L.OVER, "Progress adds up across every run today, in any mode.", W / 2, top + 690, 14, GREY, 0.5, 0.5, 1, "narrow");
+    const r: Rect = { x: W / 2 - 220, y: top + 730, w: 440, h: 80 };
+    if (button(d, this.inp, L.OVER, r, "PLAY QUICK STORM", { primary: true, color: [120, 230, 255], sub: "3 MINUTES" }, this.t)) {
+      this.audio.play("ui_select");
+      this.app.goto(new ShipScene(this.app, "quick"));
+    }
+    backButton(this, d, () => this.app.goto(new TitleScene(this.app)));
+  }
+}
+
+// ===============================================================================================
 const HOWTO: [string, RGB, string][] = [
   ["FLY", CYAN, "Phone: drag anywhere - your ship follows your finger without hiding under it. Keyboard: WASD / arrows. You fire automatically."],
   ["SNOW CACHES", ICE, "Snow drifts, frozen crates and gifts hide 24 Snow Surprises: gifts, monsters, secrets and twists. Collect them all in the Codex."],
@@ -1231,8 +1438,8 @@ class HowToScene extends Scene {
 
 const CREDITS: [string, string[]][] = [
   ["GAME", ["HELIX VANGUARD: WHITEOUT", "Built with Phaser 3 for the RUN.world Snow Surprise jam"]],
-  ["ART", ["Kenney (kenney.nl) - Space Shooter Redux, Space Shooter Extension,", "Planets, Explosion Pack, Particle Pack, Smoke Particles (CC0)"]],
-  ["AUDIO", ["Kenney - Sci-Fi, Impact & Interface Sounds, Synth Voice (CC0)", "Music: Juhani Junkala - Retro Game Music Pack (CC0)"]],
+  ["ART", ["Painted ships, bosses and liveries made with RUN AI from the HELIX ZERO concept", "Kenney (kenney.nl) - Space Shooter Redux & Extension, Planets, Particles (CC0)"]],
+  ["AUDIO", ["Kenney - Sci-Fi, Impact & Interface Sounds, Synth Voice (CC0)", "Original soundtrack made for this game with RUN AI music"]],
   ["FONTS", ["Kenney Future (CC0)", "Orbitron by The League of Moveable Type (SIL OFL 1.1)"]],
   ["PROCEDURAL", ["Nebulae, snowfall, gifts, glows and the boss siren are generated"]],
 ];

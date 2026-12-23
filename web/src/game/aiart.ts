@@ -210,3 +210,23 @@ export function applyLiveries(scene: Phaser.Scene, chosen: Record<string, string
     SKINS.set(frame, { tex: "ai_" + id, k: (longSide(scene, frame) * size) / Math.max(im.width, im.height) });
   }
 }
+
+// ---- final-phase boss forms -------------------------------------------------------------------
+const rageBackup = new Map<string, import("../core/draw").Skin>();
+/** Swap a boss frame's painting to its enraged final-phase version (ai_<id>_rage), if that art exists. */
+export function setRage(scene: Phaser.Scene, frame: string): boolean {
+  const sk = SKINS.get(frame);
+  if (!sk || !sk.tex.startsWith("ai_") || rageBackup.has(frame)) return false;
+  const id = sk.tex + "_rage";
+  if (!scene.textures.exists(id)) return false;
+  const a = scene.textures.get(sk.tex).getSourceImage() as { width: number; height: number };
+  const b = scene.textures.get(id).getSourceImage() as { width: number; height: number };
+  rageBackup.set(frame, sk);
+  SKINS.set(frame, { ...sk, tex: id, k: (sk.k * Math.max(a.width, a.height)) / Math.max(b.width, b.height) });
+  return true;
+}
+/** Put every boss back in its normal paint (new fight, boss defeated, new run). */
+export function clearRage(): void {
+  for (const [f, sk] of rageBackup) SKINS.set(f, sk);
+  rageBackup.clear();
+}

@@ -23,6 +23,9 @@
     },
     "bossrush": {
       "displayName": "Boss Rush"
+    },
+    "quick": {
+      "displayName": "Quick Storm"
     }
   },
   "periods": {
