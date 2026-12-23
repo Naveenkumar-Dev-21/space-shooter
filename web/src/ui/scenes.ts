@@ -4,7 +4,7 @@ import Phaser from "phaser";
 import { Draw, L, ADD } from "../core/draw";
 import {
   W, H, RGB, TITLE, SUBTITLE, CYAN, GOLD, WHITE, GREY, DIM, ICE, AURORA, SNOW, SHIPS, SHIP_ORDER, MODES, MODE_ORDER,
-  DIFFICULTY_ORDER, hex, clamp,
+  DIFFICULTY_ORDER, hex, clamp, titanName,
 } from "../core/config";
 import { InputMgr, GameInput, Rect, inRect } from "../core/input";
 import { Audio } from "../core/audio";
@@ -16,9 +16,14 @@ import { World } from "../game/world";
 import { Bot } from "../game/bot";
 import { LAYOUT, MODES as SHIP_MODES } from "../game/transform";
 import { FORMS, formInfo } from "../game/forms";
+import { BOSS_FORM } from "../game/world";
+import { LIVERIES, liveryAvailable, applyLiveries } from "../game/aiart";
+import { todaysTwist, resetIn } from "../game/twists";
+import { makeShareCard } from "./sharecard";
 import { SURPRISES, KIND_COLOR } from "../game/winter";
 import { BOSS_SKILLS, SKILL_HINT } from "../game/bosses";
 import { HUD, Insets } from "./hud";
+import { trackFps } from "../core/quality";
 import { Menu, button, panel, bar, header, wrap } from "./ui";
 
 // ===============================================================================================
@@ -73,7 +78,8 @@ export class App {
       void save.flush();
     });
     const ship = params.ship && SHIPS[params.ship] && (params.bot || save.shipUnlocked(params.ship)) ? params.ship : "vanguard";
-    if (params.mode && MODES[params.mode]) this.start(params.mode, ship);
+    if (params.mode && (MODES[params.mode] || params.mode === "prologue")) this.start(params.mode, params.mode === "prologue" ? "zero" : ship);
+    else if (!save.data.prologue && save.data.stats.runs === 0 && !params.bot) this.goto(new PlayScene(this, "prologue", "zero"));
   }
   refreshInsets(): void {
     const sa = platform.safeArea();
@@ -82,10 +88,13 @@ export class App {
   }
   goto(s: Scene): void {
     this.cur = s;
+    if (!(s instanceof PlayScene)) this.audio.muffle = 0;
   }
   start(mode: string, ship: string): void {
-    save.data.lastShip = ship;
-    save.touch();
+    if (mode !== "prologue") {
+      save.data.lastShip = ship;
+      save.touch();
+    }
     this.goto(new PlayScene(this, mode, ship));
   }
   step(dt: number): void {
@@ -137,6 +146,11 @@ const GIFTS = [
   { id: "shield", name: "AURORA PLATING", desc: "+40 max shield on your next run", icon: "ui/powerups/shield_gold" },
 ];
 
+function cycle<T extends string>(opts: readonly T[], cur: T, dir: number): T {
+  const i = Math.max(0, opts.indexOf(cur));
+  return opts[(i + dir + opts.length) % opts.length];
+}
+
 // ===============================================================================================
 class TitleScene extends Scene {
   pose = 0;
@@ -152,7 +166,7 @@ class TitleScene extends Scene {
     this.menu = new Menu([
       { label: "PLAY WHITEOUT", sub: "THE SNOW SURPRISE CAMPAIGN", primary: true, color: ICE, action: () => app.goto(new ShipScene(app, "whiteout")) },
       { label: "PANTHEON", sub: "GREEK & NORSE GODS", color: [255, 215, 110], action: () => app.goto(new ShipScene(app, "pantheon")) },
-      { label: "DAILY STORM", sub: dailyBest ? `TODAY'S BEST ${dailyBest.toLocaleString("en-US")}` : "SAME STORM FOR EVERYONE TODAY", color: AURORA, action: () => app.goto(new ShipScene(app, "daily")) },
+      { label: "DAILY STORM", sub: `TWIST: ${todaysTwist().name}  -  ${dailyBest ? `BEST ${dailyBest.toLocaleString("en-US")}` : `NEW STORM IN ${resetIn()}`}`, color: AURORA, action: () => app.goto(new ShipScene(app, "daily")) },
       { label: "MORE MODES", sub: "CAMPAIGN  /  SURVIVAL  /  BOSS RUSH", action: () => app.goto(new ModeScene(app)) },
     ], W / 2, H * 0.53, 560, 76, 12);
   }
@@ -180,7 +194,7 @@ class TitleScene extends Scene {
     const y = H * 0.53 + 4 * 88 + 8;
     const sw = 168;
     const items: [string, string, () => void][] = [
-      ["CODEX", `${codexFound()}/${CODEX.length}`, () => app.goto(new CodexScene(app))],
+      ["CODEX", `${codexFound()}/${CODEX.length}  -  BOSSES`, () => app.goto(new CodexScene(app))],
       ["RANKS", "LEADERBOARD", () => app.goto(new LeaderboardScene(app, "whiteout"))],
       ["SETTINGS", "", () => app.goto(new SettingsScene(app, this))],
     ];
@@ -249,8 +263,13 @@ class TitleScene extends Scene {
       else if (name.startsWith("gun")) d.img(L.OVER, "bosses/parts/spaceParts_043", x + px * 1.4, y + py * 1.4, 0.38 * g, pa, al);
       else d.imgS(L.OVER, ship.wing, x + px * 1.4, y + py * 1.4, 0.34 * g, 0.34 * g, pa, 1, hex(ship.wingTint), 0, "atlas", name === "wingR");
     }
-    d.img(L.OVER, ship.sprite, x, y, (ship.mecha ? 0.55 : 0.95) * g);
-    d.text(L.OVER, titan ? "VANGUARD TITAN" : SHIP_MODES[names[this.pose]].name, x, y + 86, 14, col, 0.5, 0.5, 0.9, "narrow");
+    const front = ship.mecha && titan && this.app.scene.textures.exists("ai_player_zero_mecha");
+    if (front) {
+      const im = this.app.scene.textures.get("ai_player_zero_mecha").getSourceImage() as HTMLImageElement;
+      d.tex(L.OVER, "ai_player_zero_mecha", x, y - 20, (230 / im.height) * (0.7 + 0.3 * k), 0, k);
+    }
+    d.img(L.OVER, ship.sprite, x, y, (ship.mecha ? 0.55 : 0.95) * g, 0, front ? 1 - k : 1);
+    d.text(L.OVER, titan ? titanName(ship) : SHIP_MODES[names[this.pose]].name, x, y + 86, 14, col, 0.5, 0.5, 0.9, "narrow");
   }
 }
 
@@ -341,7 +360,8 @@ class ModeScene extends Scene {
       const fw = Math.max(this.app.d.scene.textures.getFrame("atlas", m.icon)?.width ?? 100, 1);
       d.img(L.OVER, m.icon, r.x + 75, r.y + h / 2, 100 / fw);
       d.text(L.OVER, m.name, r.x + 150, r.y + 32, 26, m.color, 0, 0.5, 1, "ui");
-      wrap(d, m.desc, r.w - 180, 14, "narrow").forEach((ln, j) => d.text(L.OVER, ln, r.x + 150, r.y + 66 + j * 20, 14, [200, 210, 235], 0, 0.5, 1, "narrow"));
+      const desc = key === "daily" ? `${m.desc} Today's twist: ${todaysTwist().name} - ${todaysTwist().desc} New storm in ${resetIn().toLowerCase()}.` : m.desc;
+      wrap(d, desc, r.w - 180, 14, "narrow").slice(0, 4).forEach((ln, j) => d.text(L.OVER, ln, r.x + 150, r.y + 62 + j * 19, 14, [200, 210, 235], 0, 0.5, 1, "narrow"));
       if (best) d.text(L.OVER, `BEST ${best.toLocaleString("en-US")}`, r.x + r.w - 20, r.y + 30, 13, GOLD, 1, 0.5, 1, "narrow");
     });
     backButton(this, d, () => this.app.goto(new TitleScene(this.app)));
@@ -386,7 +406,7 @@ class ShipScene extends Scene {
       const bob = sel ? Math.sin(this.t * 2) * 5 : 0;
       const cx = r.x + r.w / 2;
       d.glow(L.OVER, cx, r.y + 62 + bob, 50, s.color, sel ? 0.4 : 0.12);
-      const sc = key === "zero" ? 0.5 : 0.75;
+      const sc = key === "zero" ? 0.3 : 0.75;
       if (open) d.img(L.OVER, s.sprite, cx, r.y + 62 + bob, sc);
       else d.flash(L.OVER, s.sprite, cx, r.y + 62 + bob, sc, 0, 0.85, 0x1a1e2e);
       d.text(L.OVER, s.name, cx, r.y + 122, 14, open ? (sel ? s.color : WHITE) : GREY, 0.5, 0.5, 1, "ui");
@@ -411,6 +431,7 @@ class ShipScene extends Scene {
       d.text(L.OVER, n, sx, sy, 11, GREY, 0, 0.5, 1, "narrow");
       bar(d, L.OVER, { x: sx + 64, y: sy - 5, w: (pr.w - 48) / 2 - 84, h: 10 }, v, s.color);
     });
+    if (open) this.drawLiveries(d, key, { x: pr.x + 24, y: pr.y + 206, w: pr.w - 48, h: 34 });
     if (!open) {
       const left = s.unlock - save.data.flight.points;
       d.text(L.OVER, `UNLOCK: ${left} MORE FLIGHT POINT${left > 1 ? "S" : ""}  -  PLAY DAILY (RUN +1, DAILY STORM +1, GIFT +1)`, W / 2, pr.y + pr.h - 22, 11, [255, 200, 140], 0.5, 0.5, 1, "narrow");
@@ -420,6 +441,31 @@ class ShipScene extends Scene {
     const label = open ? "LAUNCH" : trial ? "DAILY TRIAL FLIGHT" : "LOCKED";
     if (button(d, this.inp, L.OVER, lr, label, { primary: open || trial, color: open ? m.color : trial ? [255, 90, 110] : DIM, size: 26, disabled: !open && !trial, sub: trial ? "TRY HELIX ZERO ONCE TODAY" : undefined }, this.t) || (this.inp.pressedConfirm() && !this.inp.touchMode && (open || trial))) this.launch();
     backButton(this, d, () => this.app.goto(new TitleScene(this.app)));
+  }
+  /** Livery picker: STANDARD / FROSTBITE (3 days flown) / AURUM (7 days flown). */
+  drawLiveries(d: Draw, ship: string, r: Rect): void {
+    const scene = this.app.scene;
+    const opts = LIVERIES.filter((l) => liveryAvailable(scene, ship, l.key));
+    if (opts.length < 2) return;
+    const cur = save.data.livery[ship] ?? "default";
+    const days = save.daysFlown();
+    const bw = (r.w - (opts.length - 1) * 8) / opts.length;
+    opts.forEach((l, i) => {
+      const br: Rect = { x: r.x + i * (bw + 8), y: r.y, w: bw, h: r.h };
+      const ok = days >= l.days;
+      const col: RGB = l.key === "frost" ? ICE : l.key === "gold" ? GOLD : [200, 210, 235];
+      const label = ok ? l.name : `${l.name}  ${days}/${l.days} DAYS`;
+      if (button(d, this.inp, L.OVER, br, label, { size: 12, focused: cur === l.key, color: ok ? col : DIM, disabled: !ok }, this.t)) {
+        if (!ok) {
+          this.audio.play("ui_error");
+          return;
+        }
+        save.data.livery[ship] = l.key;
+        save.touch();
+        applyLiveries(scene, save.data.livery);
+        this.audio.play("ui_toggle");
+      }
+    });
   }
   launch(): void {
     const key = SHIP_ORDER[this.index];
@@ -454,13 +500,16 @@ export class PlayScene extends Scene {
   pauseMenu: Menu | null = null;
   ended = false;
   perkIndex = 0;
+  prologue: boolean;
+  pro = { mecha: false, od: false, titan: false, titanOn: false, endT: 0 };
   constructor(app: App, public mode: string, public ship: string) {
     super(app);
     rng.seed(mode === "daily" ? daySeed() : (Date.now() ^ (Math.random() * 1e9)) >>> 0);
     app.bg.whiteout = 0;
     this.world = new World(app.scene, app.audio, app.bg, mode, ship, app.inp.touchMode || app.params.bot);
     this.bot = app.params.bot ? new Bot() : null;
-    this.applyGift();
+    this.prologue = mode === "prologue";
+    if (!this.prologue) this.applyGift();
     const w = this.world;
     if (app.params.god) w.player.lives = 99;
     if (app.params.stage) {
@@ -468,7 +517,8 @@ export class PlayScene extends Scene {
       w.director.state = "clear";
       w.director.timer = 0;
     }
-    save.data.stats.runs++;
+    if (!this.prologue) save.data.stats.runs++;
+    else platform.event("prologue_start", {});
     if (mode === "daily") {
       if (save.data.daily.day !== todayKey()) save.data.daily = { day: todayKey(), best: 0, tries: 0 };
       save.data.daily.tries++;
@@ -522,12 +572,18 @@ export class PlayScene extends Scene {
       this.pause();
       return;
     }
+    if (w.perkOffer && this.prologue) {
+      this.endPrologue();
+      return;
+    }
     if (w.perkOffer) {
       this.updatePerks();
       w.fx.update(dt * 0.2);
       w.bg.update(dt * 0.2);
       return;
     }
+    const q = trackFps(this.app.fps, dt);
+    if (q) w.fx.text(W / 2, H * 0.3, q === "low" ? "LOW-POWER EFFECTS ON" : "FULL EFFECTS RESTORED", GREY, 14, 1.6, -20);
     const steps = this.app.params.speed > 1 ? this.app.params.speed : 1;
     for (let i = 0; i < steps; i++) {
       if (this.bot) {
@@ -539,6 +595,10 @@ export class PlayScene extends Scene {
       } else inp.gameplay(this.gin, w.player.x, w.player.y, save.data.settings.touchOffset);
       w.update(dt, this.gin);
       if (w.perkOffer) break;
+    }
+    if (this.prologue) {
+      this.updatePrologue(dt);
+      return;
     }
     if (!save.data.tutorial && w.director.waveNo >= 2) {
       save.data.tutorial = true;
@@ -565,13 +625,72 @@ export class PlayScene extends Scene {
     const w = this.world;
     w.draw(d);
     this.hud.draw(d, w, this.inp, this.paused ? 0 : this.app.scene.game.loop.delta / 1000, this.app.insets, save.data.settings.showFps ? this.app.fps : null);
-    if (!save.data.tutorial && w.mode !== "bossrush") this.drawTutorial(d);
+    if (this.prologue) this.drawPrologue(d);
+    else if (!save.data.tutorial && w.mode !== "bossrush") this.drawTutorial(d);
     if (w.perkOffer) this.drawPerks(d);
     if (this.paused) {
       d.fullscreen(L.OVER, [2, 4, 12], 0.78);
-      header(d, L.OVERTOP, "PAUSED", `${MODES[this.mode].name}  -  ${w.director.label}`, H * 0.24);
+      header(d, L.OVERTOP, "PAUSED", `${MODES[this.mode]?.name ?? "PROLOGUE"}  -  ${w.director.label}`, H * 0.24);
       this.pauseMenu?.draw(d, this.inp, this.audio, L.OVERTOP, this.t);
       this.drawFormsSummary(d, H * 0.4 + 4 * 90 + 20);
+    }
+  }
+  /** First-launch script: fly, become the mecha, fire Overdrive, then hand over to the hangar. */
+  updatePrologue(dt: number): void {
+    const w = this.world;
+    const p = w.player;
+    const tf = p.tf;
+    const t = w.playTime;
+    const s = this.pro;
+    p.hull = Math.max(p.hull, p.maxHull * 0.5);
+    p.lives = Math.max(p.lives, 3);
+    if (t > 10 && !s.mecha) {
+      s.mecha = true;
+      if (tf.mode !== "mecha" && tf.titanState === "off")
+        for (let i = 0; i < 3 && tf.mode !== "mecha"; i++) {
+          tf.cd = 0;
+          tf.cycle(1);
+        }
+    }
+    if (t > 15.5 && !s.od) {
+      s.od = true;
+      tf.charge(999);
+    }
+    if (t > 21 && !s.titan && tf.titanState === "off") {
+      s.titan = true;
+      tf.overdrive();
+    }
+    if (tf.titanState !== "off") s.titanOn = true;
+    if ((s.titanOn && tf.titanState === "off") || t > 45 || w.result) s.endT += dt;
+    if (s.endT > 1.4) this.endPrologue();
+  }
+  endPrologue(): void {
+    if (this.ended) return;
+    this.ended = true;
+    save.data.prologue = true;
+    save.touch();
+    platform.event("prologue_done", { t: Math.round(this.world.playTime) });
+    this.app.goto(new PrologueEndScene(this.app));
+  }
+  drawPrologue(d: Draw): void {
+    const t = this.world.playTime;
+    const tips: [number, number, string, string][] = [
+      [1.8, 7, "DRAG ANYWHERE TO FLY  -  YOU FIRE AUTOMATICALLY", "WASD / ARROWS TO FLY  -  FIRING IS AUTOMATIC"],
+      [7.5, 11.5, "TAP MODE: HELIX ZERO BECOMES A SWORD MECHA", "PRESS C: HELIX ZERO BECOMES A SWORD MECHA"],
+      [12, 15.5, "THE BLADE CUTS ENEMY BULLETS OUT OF THE AIR", "THE BLADE CUTS ENEMY BULLETS OUT OF THE AIR"],
+      [16, 21, "OVERDRIVE IS FULL  -  TAP IT!", "OVERDRIVE IS FULL  -  PRESS V!"],
+    ];
+    for (const [a, b, touch, key] of tips) {
+      if (t < a || t > b) continue;
+      const k = Math.min(1, (t - a) * 3, (b - t) * 3);
+      const y = H * 0.6;
+      panel(d, L.HUDTOP, { x: 40, y: y - 34, w: W - 80, h: 68 }, [255, 90, 110], 0.75 * k, 2, true);
+      wrap(d, this.inp.touchMode ? touch : key, W - 120, 17, "ui").forEach((ln, i, arr) => d.text(L.HUDTOP, ln, W / 2, y + (i - (arr.length - 1) / 2) * 22, 17, WHITE, 0.5, 0.5, k, "ui"));
+    }
+    const r: Rect = { x: W / 2 - 60, y: this.app.insets.top + 14, w: 120, h: 44 };
+    if (button(d, this.inp, L.HUDTOP, r, "SKIP", { size: 14 }, this.t)) {
+      this.audio.play("ui_back");
+      this.endPrologue();
     }
   }
   drawTutorial(d: Draw): void {
@@ -620,11 +739,56 @@ export class PlayScene extends Scene {
 }
 
 // ===============================================================================================
+class PrologueEndScene extends Scene {
+  constructor(app: App) {
+    super(app);
+    app.audio.music("title");
+    app.bg.setTheme("frost");
+    app.bg.snow = 0.45;
+  }
+  draw(d: Draw): void {
+    backdrop(this.app, d, this.app.scene.game.loop.delta / 1000, 0.55);
+    const top = this.app.insets.top;
+    const k = Math.min(1, this.t * 1.5);
+    header(d, L.OVER, "THAT WAS HELIX ZERO", "THE FINAL MACHINE", top + 120, [255, 90, 110]);
+    const cy = H * 0.38;
+    d.glow(L.OVER, W / 2, cy, 260 * k, [255, 80, 90], 0.35);
+    const key = this.app.scene.textures.exists("ai_player_zero_mecha") ? "ai_player_zero_mecha" : null;
+    if (key) {
+      const im = this.app.scene.textures.get(key).getSourceImage() as HTMLImageElement;
+      d.tex(L.OVER, key, W / 2, cy + Math.sin(this.t * 2) * 6, (H * 0.3 / im.height) * (0.85 + 0.15 * k), 0, k);
+    } else d.img(L.OVER, "zero_jet", W / 2, cy, 0.8, 0, k);
+    const lines = [
+      "Every pilot starts in the VANGUARD. HELIX ZERO is earned.",
+      `It unlocks at ${SHIPS.zero.unlock} FLIGHT POINTS: +1 for each day you fly, +1 for each DAILY STORM and +1 for each daily gift.`,
+      "Or take it out once a day as a DAILY TRIAL FLIGHT from the hangar.",
+    ];
+    let y = H * 0.58;
+    for (const ln of lines)
+      for (const w of wrap(d, ln, W - 120, 17, "narrow")) {
+        d.text(L.OVER, w, W / 2, y, 17, [210, 220, 240], 0.5, 0.5, k, "narrow");
+        y += 26;
+      }
+    const r = { x: W / 2 - 230, y: H * 0.76, w: 460, h: 84 };
+    if (button(d, this.inp, L.OVER, r, "START YOUR FIRST FLIGHT", { primary: true, color: ICE, size: 22, sub: "WHITEOUT  -  VANGUARD" }, this.t) || this.inp.pressedConfirm()) {
+      this.audio.play("ui_select");
+      this.app.goto(new ShipScene(this.app, "whiteout"));
+    }
+    const r2 = { x: W / 2 - 140, y: r.y + 100, w: 280, h: 56 };
+    if (button(d, this.inp, L.OVER, r2, "MAIN MENU", { size: 16 }, this.t) || this.backPressed()) {
+      this.audio.play("ui_back");
+      this.app.goto(new TitleScene(this.app));
+    }
+  }
+}
+
+// ===============================================================================================
 class ResultsScene extends Scene {
   rank: number;
   globalRank: number | null = null;
   submitted = false;
   shared = false;
+  sharing = false;
   reached: string;
   flightMsgs: string[] = [];
   unlocked: string[] = [];
@@ -664,6 +828,22 @@ class ResultsScene extends Scene {
     }
     if (this.rank === 1 && w.score > 0) app.audio.play("voice_highscore");
     platform.event("run_end", { mode: play.mode, score: w.score, result: w.result, time: Math.round(w.playTime) });
+  }
+  async shareCard(): Promise<void> {
+    const w = this.play.world;
+    this.sharing = true;
+    const title = "HELIX VANGUARD: WHITEOUT";
+    const msg = `I scored ${w.score.toLocaleString("en-US")} in ${MODES[this.play.mode].name}. Can you beat me?`;
+    const params = { mode: this.play.mode, score: String(w.score) };
+    try {
+      const rank = this.globalRank ? `GLOBAL RANK #${this.globalRank}` : this.rank === 1 ? "NEW PERSONAL BEST" : "";
+      const blob = await makeShareCard(this.app.scene, w, { mode: this.play.mode, ship: this.play.ship, reached: this.reached, victory: w.result === "victory", rank });
+      const r = blob ? await platform.shareImage(blob, title, msg, params) : await platform.share(title, msg, params);
+      this.shared = !!r;
+      platform.event("share_done", { mode: this.play.mode, how: String(r) });
+    } finally {
+      this.sharing = false;
+    }
   }
   draw(d: Draw): void {
     const w = this.play.world;
@@ -718,10 +898,9 @@ class ResultsScene extends Scene {
       this.audio.play("ui_select");
       this.app.start(this.play.mode, this.play.ship);
     }
-    if (button(d, this.inp, L.OVER, { x: 60 + bw, y: by, w: bw, h: 78 }, this.shared ? "SHARED!" : "SHARE", { color: GOLD, sub: "CHALLENGE FRIENDS" }, this.t)) {
+    if (button(d, this.inp, L.OVER, { x: 60 + bw, y: by, w: bw, h: 78 }, this.shared ? "SHARED!" : this.sharing ? "MAKING CARD..." : "SHARE CARD", { color: GOLD, sub: "CHALLENGE FRIENDS" }, this.t) && !this.sharing) {
       this.audio.play("ui_select");
-      void platform.share("HELIX VANGUARD: WHITEOUT", `I scored ${w.score.toLocaleString("en-US")} in ${MODES[this.play.mode].name}. Can you beat me?`, { mode: this.play.mode, score: String(w.score) })
-        .then((ok) => (this.shared = ok));
+      void this.shareCard();
       platform.event("share_clicked", { mode: this.play.mode });
     }
     const y2 = by + 92;
@@ -750,8 +929,9 @@ class CodexScene extends Scene {
     });
     if (this.inp.navLeft() || this.inp.navRight()) this.tab = 1 - this.tab;
     if (this.tab === 1) {
+      const modal = this.sel >= 0;
       (this as unknown as CodexBossView).drawBosses(d);
-      backButton(this, d, () => this.app.goto(new TitleScene(this.app)));
+      if (!modal) backButton(this, d, () => this.app.goto(new TitleScene(this.app)));
       return;
     }
     const found = codexFound();
@@ -796,24 +976,108 @@ class CodexScene extends Scene {
 interface CodexBossView {
   drawBosses(d: Draw): void;
 }
+/** Painted portrait for each boss in the gallery (YULE STORM is drawn as the sleigh with Krampus aboard). */
+const BOSS_ART: Record<string, string> = {
+  "DREADNOUGHT VX-9": "boss_dreadnought", "GEMINI TWINS": "boss_gemini_prime", "CITADEL ARRAY": "boss_citadel",
+  LEVIATHAN: "boss_leviathan_head", "MIRAGE ENGINE": "boss_mirage", "HIVE QUEEN": "boss_hivequeen",
+  "ARES-7 WARFRAME": "boss_ares_berserk", "OMEGA SINGULARITY": "boss_omega_core", ZEUS: "boss_zeus", POSEIDON: "boss_poseidon",
+  HADES: "boss_hades", ODIN: "boss_odin", THOR: "boss_thor", FENRIR: "boss_fenrir", "SNOW GLOBE": "boss_snowglobe",
+  KRAMPUS: "boss_krampus", "GLACIER MAW": "boss_glaciermaw_titan", "THE RED SLEIGH": "boss_sleigh", "YULE STORM": "boss_sleigh",
+};
+const GRADE_COLOR = (g?: string): RGB => (g === "S" ? GOLD : g === "A" ? [120, 255, 170] : g === "B" ? CYAN : g ? [200, 200, 220] : DIM);
+
+/** Draw a boss portrait fitted into a `size` box; undefeated bosses are dark silhouettes. */
+function bossPortrait(d: Draw, l: L, name: string, x: number, y: number, size: number, known: boolean, alpha = 1): boolean {
+  const key = "ai_" + (BOSS_ART[name] ?? "");
+  const tx = d.scene.textures;
+  if (!tx.exists(key)) return false;
+  const src = tx.get(key).getSourceImage() as HTMLImageElement;
+  const k = size / Math.max(src.width, src.height);
+  if (known) d.tex(l, key, x, y, k, 0, alpha);
+  else d.flash(l, key, x, y, k, 0, 0.92 * alpha, 0x161a2a, key);
+  if (name === "YULE STORM" && tx.exists("ai_boss_krampus")) {
+    const ks = tx.get("ai_boss_krampus").getSourceImage() as HTMLImageElement;
+    const kk = (size * 0.55) / Math.max(ks.width, ks.height);
+    if (known) d.tex(l, "ai_boss_krampus", x - size * 0.12, y - size * 0.2, kk, 0, alpha);
+    else d.flash(l, "ai_boss_krampus", x - size * 0.12, y - size * 0.2, kk, 0, 0.92 * alpha, 0x161a2a, "ai_boss_krampus");
+  }
+  return true;
+}
+
 (CodexScene.prototype as unknown as CodexBossView).drawBosses = function (this: CodexScene, d: Draw): void {
   const names = Object.keys(BOSS_SKILLS);
   const grades = save.data.grades;
   const done = names.filter((n) => grades[n]).length;
   const sCount = names.filter((n) => grades[n] === "S").length;
-  header(d, L.OVER, "BOSS RECORDS", `${done} / ${names.length} DEFEATED   -   ${sCount} S GRADES`, this.app.insets.top + 120, GOLD);
-  const top = this.app.insets.top + 200;
-  const rh = Math.min(58, (H - top - this.app.insets.bottom - 40) / names.length);
+  const top = this.app.insets.top;
+  header(d, L.OVER, "BOSS GALLERY", `${done} / ${names.length} DEFEATED   -   ${sCount} S GRADES`, top + 120, GOLD);
+  bar(d, L.OVER, { x: 120, y: top + 186, w: W - 240, h: 10 }, done / names.length, GOLD);
+  const cols = 3;
+  const cw = (W - 60) / cols;
+  const rows = Math.ceil(names.length / cols);
+  const y0 = top + 210;
+  const ch = Math.min(170, (H - y0 - this.app.insets.bottom - 20) / rows - 8);
+  const modal = this.sel >= 0;
   names.forEach((n, i) => {
-    const y = top + i * rh;
+    const r = { x: 30 + (i % cols) * cw + 4, y: y0 + Math.floor(i / cols) * (ch + 8), w: cw - 8, h: ch };
     const g = grades[n];
-    const [kind, skill] = BOSS_SKILLS[n];
-    const gc: RGB = g === "S" ? GOLD : g === "A" ? [120, 255, 170] : g === "B" ? CYAN : g ? [200, 200, 220] : DIM;
-    panel(d, L.OVER, { x: 30, y, w: W - 60, h: rh - 6 }, g ? gc : DIM, 0.6, 1, false);
-    d.text(L.OVER, g ?? "-", 64, y + (rh - 6) / 2, 24, gc, 0.5, 0.5, 1, "title");
-    d.text(L.OVER, g ? n : "???", 100, y + (rh - 6) / 2 - 9, 16, g ? WHITE : GREY, 0, 0.5, 1, "ui");
-    d.text(L.OVER, `${skill}  -  ${SKILL_HINT[kind]}`, 100, y + (rh - 6) / 2 + 12, 10, [160, 175, 205], 0, 0.5, 1, "narrow");
+    const gc = GRADE_COLOR(g);
+    panel(d, L.OVER, r, g ? gc : DIM, g ? 0.7 : 0.5, g ? 2 : 1, i === this.sel);
+    if (g) d.glow(L.OVER, r.x + r.w / 2, r.y + ch * 0.42, ch * 0.45, BOSS_THEME(n), 0.25);
+    if (!bossPortrait(d, L.OVER, n, r.x + r.w / 2, r.y + ch * 0.42, ch * 0.7, !!g)) d.text(L.OVER, "?", r.x + r.w / 2, r.y + ch * 0.42, 34, DIM, 0.5, 0.5, 1, "title");
+    d.text(L.OVER, g ? n : "???", r.x + r.w / 2, r.y + ch - 16, 12, g ? WHITE : GREY, 0.5, 0.5, 1, "narrow");
+    if (g) d.text(L.OVER, g, r.x + 14, r.y + 18, 22, gc, 0.5, 0.5, 1, "title");
+    if (!modal && this.inp.tappedIn(r)) {
+      this.sel = i;
+      this.audio.play("ui_select");
+    }
   });
+  if (!modal) return;
+  // detail card
+  const n = names[this.sel];
+  const g = grades[n];
+  const [kind, skill] = BOSS_SKILLS[n];
+  d.fullscreen(L.OVERTOP, [2, 4, 12], 0.7);
+  const r = { x: 40, y: H * 0.2, w: W - 80, h: H * 0.6 };
+  panel(d, L.OVERTOP, r, g ? GRADE_COLOR(g) : DIM, 0.95, 2, true);
+  const theme = BOSS_THEME(n);
+  if (g) d.glow(L.OVERTOP, W / 2, r.y + r.h * 0.3, r.h * 0.3, theme, 0.35);
+  bossPortrait(d, L.OVERTOP, n, W / 2, r.y + r.h * 0.3, r.h * 0.45, !!g);
+  let y = r.y + r.h * 0.58;
+  d.glowText(L.OVERTOP, g ? n : "UNKNOWN THREAT", W / 2, y, 30, g ? theme : GREY, 0.5, 0.5, 1, "title");
+  y += 44;
+  d.text(L.OVERTOP, g ? `BEST GRADE  ${g}` : "NOT YET DEFEATED", W / 2, y, 18, GRADE_COLOR(g), 0.5, 0.5, 1, "ui");
+  y += 38;
+  d.text(L.OVERTOP, `SKILL: ${skill}`, 70, y, 15, GOLD, 0, 0.5, 1, "ui");
+  y += 24;
+  for (const ln of wrap(d, SKILL_HINT[kind], r.w - 60, 14, "narrow")) {
+    d.text(L.OVERTOP, ln, 70, y, 14, [200, 210, 235], 0, 0.5, 1, "narrow");
+    y += 19;
+  }
+  const fk = BOSS_FORM[n];
+  if (fk) {
+    y += 12;
+    const f = formInfo(fk);
+    d.text(L.OVERTOP, g ? `FORM TO STEAL: ${f.name}` : "FORM TO STEAL: ???", 70, y, 15, g ? f.color : GREY, 0, 0.5, 1, "ui");
+    y += 24;
+    if (g) for (const ln of wrap(d, f.desc, r.w - 60, 14, "narrow")) {
+      d.text(L.OVERTOP, ln, 70, y, 14, [200, 210, 235], 0, 0.5, 1, "narrow");
+      y += 19;
+    }
+  }
+  d.text(L.OVERTOP, "TAP TO CLOSE", W / 2, r.y + r.h - 22, 12, GREY, 0.5, 0.5, 1, "narrow");
+  if (this.inp.anyTap() || this.inp.back() || this.inp.pressedConfirm()) {
+    this.sel = -1;
+    this.audio.play("ui_back");
+  }
+};
+const BOSS_THEME = (n: string): RGB => {
+  const t: Record<string, RGB> = {
+    ZEUS: [255, 215, 110], POSEIDON: [80, 200, 255], HADES: [150, 90, 255], ODIN: [120, 200, 255], THOR: [130, 180, 255],
+    FENRIR: [170, 210, 255], KRAMPUS: [220, 50, 70], "THE RED SLEIGH": [255, 70, 70], "YULE STORM": [255, 60, 80],
+    "SNOW GLOBE": [170, 230, 255], "GLACIER MAW": [140, 220, 255],
+  };
+  return t[n] ?? [255, 120, 90];
 };
 
 class LeaderboardScene extends Scene {
@@ -884,14 +1148,26 @@ class SettingsScene extends Scene {
       app.audio.refreshVolume();
       save.touch();
     };
-    const tog = (k: "shake" | "haptics" | "autofire" | "showFps") => () => {
+    const tog = (k: "haptics" | "autofire" | "showFps" | "reducedFlash" | "hiVis") => () => {
       s[k] = !s[k];
       save.touch();
     };
     this.menu = new Menu([
       { label: "MUSIC", kind: "slider", value: () => s.music, change: step("music"), action: () => undefined },
       { label: "SOUND FX", kind: "slider", value: () => s.sfx, change: step("sfx"), action: () => undefined },
-      { label: "SCREEN SHAKE", kind: "toggle", value: () => s.shake, change: tog("shake"), action: () => undefined },
+      { label: "SCREEN SHAKE", kind: "choice", value: () => s.shakeLevel, action: () => undefined,
+        change: (dir) => {
+          s.shakeLevel = cycle(["FULL", "REDUCED", "OFF"] as const, s.shakeLevel, dir);
+          s.shake = s.shakeLevel !== "OFF";
+          save.touch();
+        } },
+      { label: "REDUCED FLASH", kind: "toggle", value: () => s.reducedFlash, change: tog("reducedFlash"), action: () => undefined },
+      { label: "HI-VIS ENEMY BULLETS", kind: "toggle", value: () => s.hiVis, change: tog("hiVis"), action: () => undefined },
+      { label: "QUALITY", kind: "choice", value: () => s.quality, action: () => undefined,
+        change: (dir) => {
+          s.quality = cycle(["AUTO", "HIGH", "LOW"] as const, s.quality, dir);
+          save.touch();
+        } },
       { label: "HAPTICS", kind: "toggle", value: () => s.haptics, change: tog("haptics"), action: () => undefined },
       { label: "AUTO-FIRE (KEYBOARD)", kind: "toggle", value: () => s.autofire, change: tog("autofire"), action: () => undefined },
       { label: "DIFFICULTY", kind: "choice", value: () => s.difficulty, action: () => undefined,
@@ -901,7 +1177,7 @@ class SettingsScene extends Scene {
           save.touch();
         } },
       { label: "SHOW FPS", kind: "toggle", value: () => s.showFps, change: tog("showFps"), action: () => undefined },
-    ], W / 2, app.insets.top + 220, W - 100, 72, 12);
+    ], W / 2, app.insets.top + 200, W - 100, 64, 10);
   }
   update(dt: number): void {
     super.update(dt);
@@ -931,7 +1207,7 @@ const HOWTO: [string, RGB, string][] = [
   ["FLY", CYAN, "Phone: drag anywhere - your ship follows your finger without hiding under it. Keyboard: WASD / arrows. You fire automatically."],
   ["SNOW CACHES", ICE, "Snow drifts, frozen crates and gifts hide 24 Snow Surprises: gifts, monsters, secrets and twists. Collect them all in the Codex."],
   ["TRANSFORM", [255, 200, 80], "MODE (C) cycles Fighter, Strike Jet (fast, focused fire) and Bulwark (slow, a front shield blocks bullets)."],
-  ["OVERDRIVE", [255, 120, 255], "Damage, kills and near-misses fill Overdrive. Trigger it (V) to unfold into the Vanguard Titan: a beam, homing plasma, no damage."],
+  ["OVERDRIVE", [255, 120, 255], "Damage, kills and near-misses fill Overdrive. Trigger it (V) to unfold into your ship's Titan: a beam, homing plasma, no damage."],
   ["STEAL FORMS", GOLD, "Every boss drops its core. Absorb it to keep one of its powers for the rest of the run - each form changes with your mode."],
   ["SHIELDS", [110, 200, 255], "Your shield does NOT recharge by itself. Grab SHIELD CELLS from drops, pick shield upgrade cards, or steal forms like Hades' Soul Harvest and Santa's Gift Sack."],
   ["SURVIVE", [255, 90, 110], "Your hitbox is the glowing core. Dash (Shift / DASH) to slip through bullets. Bomb (B) clears the screen. Frost bullets chill you."],

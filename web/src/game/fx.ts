@@ -3,6 +3,7 @@ import Phaser from "phaser";
 import { Draw, L, ADD, ATLAS } from "../core/draw";
 import { RGB, hex, W, H, TAU } from "../core/config";
 import { fxr } from "../core/rng";
+import { skipParticle, flashScale, shakeScale } from "../core/quality";
 
 export const PTEX: Record<string, string> = {
   dot: "effects/particles/circle_05",
@@ -63,6 +64,7 @@ export class ParticlePool {
     x: number, y: number, vx: number, vy: number, life: number, s0: number, s1: number, color: RGB, tex = "dot",
     drag = 0, grav = 0, spin = 0, normal = false,
   ): Particle | null {
+    if (skipParticle()) return null;
     const p = this.free.pop();
     if (!p) return null;
     p.x = x;
@@ -235,7 +237,7 @@ export class FX {
   }
 
   doFlash(amount = 0.6, color: RGB = [255, 255, 255]): void {
-    this.flash = Math.max(this.flash, amount);
+    this.flash = Math.max(this.flash, amount * flashScale());
     this.flashColor = color;
   }
 
@@ -259,7 +261,7 @@ export class FX {
 
   offset(): [number, number] {
     if (!this.shakeEnabled || this.trauma <= 0) return [0, 0];
-    const s = this.trauma * this.trauma * 20;
+    const s = this.trauma * this.trauma * 20 * shakeScale();
     const t = this.time * 40;
     return [(Math.sin(t * 1.3) + fxr(-0.5, 0.5)) * s, (Math.cos(t * 1.7) + fxr(-0.5, 0.5)) * s];
   }
@@ -292,7 +294,7 @@ export class FX {
   }
 
   drawScreen(d: Draw): void {
-    if (this.flash > 0) d.fullscreen(L.VIGNETTE, this.flashColor, Math.min(0.75, this.flash * 0.75));
+    if (this.flash > 0) d.fullscreen(L.VIGNETTE, this.flashColor, Math.min(flashScale() < 1 ? 0.2 : 0.75, this.flash * 0.75));
     if (this.hurt > 0) d.tex(L.VIGNETTE, "hurt", W / 2, H / 2, W / 360, 0, Math.min(1, this.hurt) * 0.8)
       .setDisplaySize(W + 20, H + 20);
   }

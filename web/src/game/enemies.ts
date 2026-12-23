@@ -55,7 +55,7 @@ export class Enemy {
   /** Call at the end of subclass constructors (after fields are set). */
   init(): this {
     const w = this.world;
-    this.maxHp = this.hp = this.baseHp * w.diff[1] * w.hpScale;
+    this.maxHp = this.hp = this.baseHp * w.diff[1] * w.hpScale * w.hpMult;
     this.r = this.radius;
     this.fireMult = w.diff[2] * w.rateScale;
     return this;
@@ -107,6 +107,11 @@ export class Enemy {
     w.audio.play(size < 110 ? "explode_small" : "explode_big", 1, this.x / W);
     w.fx.shake(size < 110 ? 0.12 : 0.3);
     w.haptic(size < 110 ? "light" : "medium");
+    if (size >= 110 && !this.isHazard) {
+      // heavy kill: a beat of freeze-frame and a white shock ring sell the impact
+      w.hitstop(0.045);
+      w.fx.ring(this.x, this.y, 10, size * 1.3, 0.28, [255, 255, 255], 3);
+    }
   }
 
   visualW(): number {

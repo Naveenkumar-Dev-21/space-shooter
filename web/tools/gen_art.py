@@ -26,9 +26,22 @@ def run(e):
     for r in e["refs"]:
         cmd += ["--reference-image", r]
     import time
+    net_fail = 0
     for attempt in range(30):
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+        try:
+            p = subprocess.run(cmd, capture_output=True, text=True, timeout=420)
+        except subprocess.TimeoutExpired:
+            print(f"  {e['id']}: timed out, retrying", flush=True)
+            net_fail += 1
+            if net_fail > 3:
+                return e["id"], "FAIL: timed out repeatedly"
+            continue
         txt = p.stdout + p.stderr
+        if p.returncode != 0 and ("SSL connection" in txt or "HttpClient.Timeout" in txt or "HttpRequestException" in txt) and net_fail < 3:
+            net_fail += 1
+            print(f"  {e['id']}: network error, retrying in 20s", flush=True)
+            time.sleep(20)
+            continue
         if p.returncode == 0 or "Rate limited" not in txt:
             break
         import re

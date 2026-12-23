@@ -169,3 +169,44 @@ export function installAIArt(scene: Phaser.Scene): number {
   for (const [frame, id] of HIDE_WITH) if (hasArt(scene, id)) SKINS.set(frame, { tex: ATLAS, k: 1, hide: true });
   return n;
 }
+
+// ---- liveries (ship skins earned by playing on different days) ---------------------------------
+export interface Livery {
+  key: string;
+  name: string;
+  days: number; // distinct days flown needed
+}
+export const LIVERIES: Livery[] = [
+  { key: "default", name: "STANDARD", days: 0 },
+  { key: "frost", name: "FROSTBITE", days: 3 },
+  { key: "gold", name: "AURUM", days: 7 },
+];
+const SHIP_ART: Record<string, [string, string, number]> = {
+  vanguard: ["player/playerShip1_blue", "player_vanguard", 1.25],
+  interceptor: ["player/playerShip2_blue", "player_interceptor", 1.25],
+  bulwark: ["player/playerShip3_blue", "player_bulwark", 1.25],
+  lancer: ["player/playerShip1_red", "player_lancer", 1.25],
+  wraith: ["player/playerShip2_green", "player_wraith", 1.25],
+  aurora: ["player/playerShip3_green", "player_aurora", 1.25],
+  valkyrie: ["player/playerShip2_orange", "player_valkyrie", 1.25],
+  olympian: ["player/playerShip1_orange", "player_olympian", 1.25],
+  zero: ["zero_jet", "player_zero", 1.15],
+};
+/** Painted texture id for a ship in a livery (falls back to the standard paint if that art is missing). */
+export function liveryArt(scene: Phaser.Scene, ship: string, livery: string): string {
+  const base = SHIP_ART[ship]?.[1] ?? "";
+  const id = livery === "default" ? base : `skin_${ship}_${livery}`;
+  return hasArt(scene, id) ? id : base;
+}
+export function liveryAvailable(scene: Phaser.Scene, ship: string, livery: string): boolean {
+  return livery === "default" || hasArt(scene, `skin_${ship}_${livery}`);
+}
+/** Point every ship's frame at its chosen livery. Call after installAIArt and whenever a livery changes. */
+export function applyLiveries(scene: Phaser.Scene, chosen: Record<string, string>): void {
+  for (const [ship, [frame, , size]] of Object.entries(SHIP_ART)) {
+    const id = liveryArt(scene, ship, chosen[ship] ?? "default");
+    if (!hasArt(scene, id)) continue;
+    const im = scene.textures.get("ai_" + id).getSourceImage() as { width: number; height: number };
+    SKINS.set(frame, { tex: "ai_" + id, k: (longSide(scene, frame) * size) / Math.max(im.width, im.height) });
+  }
+}

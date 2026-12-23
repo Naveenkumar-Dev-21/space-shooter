@@ -286,6 +286,15 @@ function canvasTex(scene: Phaser.Scene, key: string, w: number, h: number, paint
 }
 
 export function makeBaseTextures(scene: Phaser.Scene): void {
+  // dark backing disc drawn under enemy bullets in high-visibility mode
+  canvasTex(scene, "hv_back", 64, 64, (c) => {
+    const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, "rgba(0,0,0,0.85)");
+    g.addColorStop(0.6, "rgba(0,0,0,0.7)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = g;
+    c.fillRect(0, 0, 64, 64);
+  });
   // soft radial glow, 128 px (radius 64): falloff ~ (1-d)^2.2 like the desktop game
   canvasTex(scene, "glow", 128, 128, (c) => {
     const img = c.createImageData(128, 128);

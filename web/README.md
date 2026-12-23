@@ -15,6 +15,7 @@ There are four winter bosses:
 - **Snow Globe:** crack the glass and a *random* boss bursts out of it. The four prisoners count toward the codex, so it holds **27 entries**.
 - **Krampus:** chain whips, coal bombs, the *Naughty List* (coal rains onto your position) and a sack that pulls you in; he ends in an unchained frenzy.
 - **Glacier Maw:** a giant rolling snowball. Shoot the snow off and it cracks open into a crystalline ice titan, then reaches Absolute Zero.
+- **YULE STORM (the WHITEOUT finale):** Krampus rides the Red Sleigh. Each phase thickens the blizzard (more snow, stronger gusts, then whiteout bursts), and Krampus's chain, coal, Naughty List and sack attacks join Santa's. Knock Krampus off the sleigh (a breakable rider) to silence his attacks until the next phase.
 - **The Red Sleigh:** Santa, lost to the storm. Present bombs (some are secretly *nice* and drop power-ups), candy-cane volleys, reindeer that charge one by one, chimney rain. Destroying the lead reindeer's glowing red nose staggers it, and the sack bursts into gifts when it falls.
 
 ## PANTHEON: gods of myth
@@ -85,13 +86,18 @@ Shields do **not** regenerate on their own. Refill them with **shield cells** fr
   - gentle adaptive difficulty (eases off after deaths, tightens up when you're dominating)
   - bullets near you are cleared when a boss enters
   - the game auto-pauses when it goes into the background
+- **First launch:** a 30-second HELIX ZERO prologue: fly, become the sword mecha, fire Overdrive, then start in the Vanguard and earn ZERO.
+- **Impact:** freeze-frames on heavy kills, broken boss parts and Overdrive; a white shockwave and slow motion on boss kills; synthesized transformation stings, charge-up tones that peak when boss beams fire, and music that goes muffled in the blizzard.
 - **Retention:**
   - a daily gift with a streak, which gives a boost for your next run
-  - the Snow Codex collection
+  - DAILY STORM: the same seeded run for everyone, a daily leaderboard and one daily **twist** (White Hell, Glass Cannon, Gift Storm, Overcharged, Elite Hunt)
+  - ship **liveries**: FROSTBITE after 3 days flown, AURUM after 7 (painted variants of every ship)
+  - the Snow Codex collection and the **Boss Gallery** (painted portraits, grades, skills and the form each boss gives)
   - global and daily leaderboards
-  - Share after each run
+  - a **share card** after each run (a picture of your ship, score, stats and grades, sent through the RUN share sheet)
   - haptics
   - a first-run tutorial
+- **Settings and accessibility:** screen shake FULL / REDUCED / OFF, reduced flash, high-visibility enemy bullets (one bright hue on a dark backing, for colour-blind players), and QUALITY AUTO / HIGH / LOW (AUTO halves particles and snow when a phone can't hold the frame rate).
 
 ## Run locally
 ```bash
@@ -102,10 +108,19 @@ Useful URL parameters for testing:
 - `?mode=whiteout`: start a mode directly.
 - `?bot&god&mode=bossrush&speed=8`: autopilot, invincible, 8× simulation speed.
 - `&stage=N`: jump to stage N.
+- `?mode=prologue`: replay the first-launch prologue.
 
 ## Rebuild assets (from the desktop game's curated `assets/`)
 ```bash
 ../.venv/bin/python tools/build_assets.py   # atlases, portrait nebulas, MP3 audio, fonts -> public/assets
+```
+Atlas pages and music go to `public/cdn-assets/`, which `rundot deploy` uploads to the RUN CDN; the game loads them
+through the SDK (`platform.cdnUrl`). Quantize the atlas pages to 256-colour PNGs before deploying.
+
+Painted art (RUN AI generation, prompts in `art/roster.json`):
+```bash
+python3 tools/gen_art.py <ids...>           # generate missing images into art/raw (needs `rundot login`)
+../.venv/bin/python tools/pack_ai.py        # trim/resize to public/assets/ai/*.webp and write src/game/aiart_list.ts
 ```
 
 ## Build

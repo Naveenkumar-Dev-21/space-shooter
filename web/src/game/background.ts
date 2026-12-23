@@ -5,6 +5,7 @@ import { Draw, L, ADD } from "../core/draw";
 import { W, H, RGB, hex, TAU } from "../core/config";
 import { fxr, fxpick } from "../core/rng";
 import { texWidth } from "./fx";
+import { lowFx } from "../core/quality";
 
 export const THEME_GLOW: Record<string, RGB> = {
   helix: [20, 150, 215],
@@ -181,7 +182,7 @@ export class Background {
       this.gust = (Math.random() < 0.5 ? -1 : 1) * fxr(40, 160) * (0.3 + this.snowNow);
     }
     this.wind += (this.gust - this.wind) * Math.min(1, dt * 0.7);
-    const want = Math.floor(this.snowNow * 260);
+    const want = Math.floor(this.snowNow * (lowFx() ? 120 : 260));
     while (this.flakes.length < want) {
       const layer = Math.random() < 0.55 ? 0 : Math.random() < 0.7 ? 1 : 2;
       this.flakes.push({

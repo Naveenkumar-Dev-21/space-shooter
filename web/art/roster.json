@@ -783,5 +783,203 @@
    "../assets/user/helix_zero_concept.png"
   ],
   "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, same art style as the reference image, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. A boss: a crystalline ice titan mecha with a fanged maw, frost armor and glowing pale-blue core, breaking out of cracked ice. the craft faces straight DOWN (toward the player), symmetrical, imposing silhouette."
+ },
+ {
+  "id": "skin_vanguard_frost",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a FROSTBITE winter livery: glossy ice-white and pale glacier-blue armor plates, frost crystals and rime along the wing edges, small snowflake decals, glowing icy cyan engines and cores. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_vanguard.png"
+  ],
+  "notes": "ship skin (daily-play reward)"
+ },
+ {
+  "id": "skin_vanguard_gold",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a prestige AURUM livery: polished mirror gold armor with black carbon panel lines, glowing warm amber engines and cores, subtle engraved filigree. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_vanguard.png"
+  ],
+  "notes": "ship skin (daily-play reward)"
+ },
+ {
+  "id": "skin_interceptor_frost",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a FROSTBITE winter livery: glossy ice-white and pale glacier-blue armor plates, frost crystals and rime along the wing edges, small snowflake decals, glowing icy cyan engines and cores. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_interceptor.png"
+  ],
+  "notes": "ship skin (daily-play reward)"
+ },
+ {
+  "id": "skin_interceptor_gold",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a prestige AURUM livery: polished mirror gold armor with black carbon panel lines, glowing warm amber engines and cores, subtle engraved filigree. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_interceptor.png"
+  ],
+  "notes": "ship skin (daily-play reward)"
+ },
+ {
+  "id": "skin_bulwark_frost",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a FROSTBITE winter livery: glossy ice-white and pale glacier-blue armor plates, frost crystals and rime along the wing edges, small snowflake decals, glowing icy cyan engines and cores. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_bulwark.png"
+  ],
+  "notes": "ship skin (daily-play reward)"
+ },
+ {
+  "id": "skin_bulwark_gold",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a prestige AURUM livery: polished mirror gold armor with black carbon panel lines, glowing warm amber engines and cores, subtle engraved filigree. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_bulwark.png"
+  ],
+  "notes": "ship skin (daily-play reward)"
+ },
+ {
+  "id": "skin_lancer_frost",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a FROSTBITE winter livery: glossy ice-white and pale glacier-blue armor plates, frost crystals and rime along the wing edges, small snowflake decals, glowing icy cyan engines and cores. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_lancer.png"
+  ],
+  "notes": "ship skin (daily-play reward)"
+ },
+ {
+  "id": "skin_lancer_gold",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a prestige AURUM livery: polished mirror gold armor with black carbon panel lines, glowing warm amber engines and cores, subtle engraved filigree. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_lancer.png"
+  ],
+  "notes": "ship skin (daily-play reward)"
+ },
+ {
+  "id": "skin_wraith_frost",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a FROSTBITE winter livery: glossy ice-white and pale glacier-blue armor plates, frost crystals and rime along the wing edges, small snowflake decals, glowing icy cyan engines and cores. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_wraith.png"
+  ],
+  "notes": "ship skin (daily-play reward)"
+ },
+ {
+  "id": "skin_wraith_gold",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a prestige AURUM livery: polished mirror gold armor with black carbon panel lines, glowing warm amber engines and cores, subtle engraved filigree. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_wraith.png"
+  ],
+  "notes": "ship skin (daily-play reward)"
+ },
+ {
+  "id": "skin_aurora_frost",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a FROSTBITE winter livery: glossy ice-white and pale glacier-blue armor plates, frost crystals and rime along the wing edges, small snowflake decals, glowing icy cyan engines and cores. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_aurora.png"
+  ],
+  "notes": "ship skin (daily-play reward)"
+ },
+ {
+  "id": "skin_aurora_gold",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a prestige AURUM livery: polished mirror gold armor with black carbon panel lines, glowing warm amber engines and cores, subtle engraved filigree. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_aurora.png"
+  ],
+  "notes": "ship skin (daily-play reward)"
+ },
+ {
+  "id": "skin_valkyrie_frost",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a FROSTBITE winter livery: glossy ice-white and pale glacier-blue armor plates, frost crystals and rime along the wing edges, small snowflake decals, glowing icy cyan engines and cores. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_valkyrie.png"
+  ],
+  "notes": "ship skin (daily-play reward)"
+ },
+ {
+  "id": "skin_valkyrie_gold",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a prestige AURUM livery: polished mirror gold armor with black carbon panel lines, glowing warm amber engines and cores, subtle engraved filigree. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_valkyrie.png"
+  ],
+  "notes": "ship skin (daily-play reward)"
+ },
+ {
+  "id": "skin_olympian_frost",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a FROSTBITE winter livery: glossy ice-white and pale glacier-blue armor plates, frost crystals and rime along the wing edges, small snowflake decals, glowing icy cyan engines and cores. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_olympian.png"
+  ],
+  "notes": "ship skin (daily-play reward)"
+ },
+ {
+  "id": "skin_olympian_gold",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a prestige AURUM livery: polished mirror gold armor with black carbon panel lines, glowing warm amber engines and cores, subtle engraved filigree. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_olympian.png"
+  ],
+  "notes": "ship skin (daily-play reward)"
+ },
+ {
+  "id": "skin_zero_frost",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a FROSTBITE winter livery: glossy ice-white and pale glacier-blue armor plates, frost crystals and rime along the wing edges, small snowflake decals, glowing icy cyan engines and cores. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_zero.png"
+  ],
+  "notes": "ship skin (daily-play reward)"
+ },
+ {
+  "id": "skin_zero_gold",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a prestige AURUM livery: polished mirror gold armor with black carbon panel lines, glowing warm amber engines and cores, subtle engraved filigree. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_zero.png"
+  ],
+  "notes": "ship skin (daily-play reward)"
  }
 ]

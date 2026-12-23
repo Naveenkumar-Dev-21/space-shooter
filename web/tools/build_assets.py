@@ -20,6 +20,8 @@ import pygame
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SRC = os.path.join(ROOT, "assets")
 OUT = os.path.join(ROOT, "web", "public", "assets")
+# atlas pages and music are served from the RUN CDN (only public/cdn-assets is uploaded there)
+CDN = os.path.join(ROOT, "web", "public", "cdn-assets")
 PAGE = 2048
 PAD = 2
 
@@ -84,7 +86,8 @@ def pack(items):
     textures = []
     for i, pg in enumerate(pages):
         name = f"atlas{i}.png"
-        pygame.image.save(pg["surf"], os.path.join(OUT, "atlas", name))
+        os.makedirs(os.path.join(CDN, "atlas"), exist_ok=True)
+        pygame.image.save(pg["surf"], os.path.join(CDN, "atlas", name))
         frames = [dict(filename=k, **v) for k, v in pg["frames"].items()]
         textures.append({"image": name, "format": "RGBA8888", "size": {"w": PAGE, "h": PAGE}, "scale": 1,
                          "frames": frames})
@@ -168,7 +171,7 @@ def build_audio():
     n = 0
     for sub, rate, ch in (("music", "112k", 2), ("sfx", "80k", 1), ("sfx/voice", "64k", 1)):
         src = os.path.join(SRC, "audio", sub)
-        dst = os.path.join(OUT, "audio", sub)
+        dst = os.path.join(CDN, "music") if sub == "music" else os.path.join(OUT, "audio", sub)
         os.makedirs(dst, exist_ok=True)
         for f in sorted(os.listdir(src)):
             if not f.endswith(".ogg"):
@@ -188,7 +191,7 @@ def main():
     pygame.display.set_mode((1, 1))
     os.makedirs(os.path.join(OUT, "atlas"), exist_ok=True)
     frames, pages = pack(collect_sprites())
-    print(f"atlas: {frames} frames on {pages} page(s)")
+    print(f"atlas: {frames} frames on {pages} page(s)  (pages are 32-bit: quantize them to 256 colours before deploying)")
     print(f"backgrounds: {build_backgrounds()}")
     print(f"audio files: {build_audio()}")
     fdst = os.path.join(OUT, "fonts")

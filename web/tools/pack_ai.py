@@ -25,6 +25,9 @@ def webp(src: str, dst: str, px: int, extra: tuple = ()) -> None:
            "-define", "webp:alpha-quality=90", "-define", "webp:method=6", dst)
 
 
+# HELIX ZERO morph: only the sheet's top-down plane-side stages are used (the mecha is drawn from behind)
+ZERO_SEQ_USED = {2, 3, 4}
+
 ids = []
 for f in sorted(os.listdir(RAW)):
     if not f.endswith(".png"):
@@ -45,6 +48,10 @@ for f in sorted(os.listdir(RAW)):
                     "-draw", f"color 0,{ch - 1} floodfill", "-draw", f"color {cw - 1},{ch - 1} floodfill",
                     "-draw", f"color {cw // 2},2 floodfill", "-draw", f"color {cw // 2},{ch - 3} floodfill")
             name = f"zero_seq{i + 1}"
+            if i + 1 not in ZERO_SEQ_USED:  # front-facing / duplicate stages the game never draws
+                if os.path.exists(os.path.join(OUT, name + ".webp")):
+                    os.remove(os.path.join(OUT, name + ".webp"))
+                continue
             webp(src, os.path.join(OUT, name + ".webp"), 300, crop)
             ids.append(name)
         continue

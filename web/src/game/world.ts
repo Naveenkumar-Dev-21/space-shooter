@@ -17,6 +17,8 @@ import { FormCore, formInfo } from "./forms";
 import { Director } from "./director";
 import { Surprise, KIND_COLOR, FROST } from "./winter";
 import { Perk, rollPerks } from "./perks";
+import { hiVis, HIVIS_COLOR } from "../core/quality";
+import { Twist, todaysTwist } from "./twists";
 
 /** Jagged lightning between two points (re-randomised every frame so it crackles). */
 export function drawBolt(d: Draw, x0: number, y0: number, x1: number, y1: number, color: RGB, w = 3): void {
@@ -47,7 +49,7 @@ export const BOSS_FORM: Record<string, string> = {
   "DREADNOUGHT VX-9": "dreadnought", "GEMINI TWINS": "gemini", "CITADEL ARRAY": "citadel", "LEVIATHAN": "leviathan",
   "MIRAGE ENGINE": "mirage", "HIVE QUEEN": "hivequeen", "ARES-7 WARFRAME": "ares", "OMEGA SINGULARITY": "omega",
   ZEUS: "zeus", POSEIDON: "poseidon", HADES: "hades", ODIN: "odin", THOR: "thor", FENRIR: "fenrir",
-  KRAMPUS: "krampus", "THE RED SLEIGH": "santa",
+  KRAMPUS: "krampus", "THE RED SLEIGH": "santa", "YULE STORM": "santa",
 };
 
 export class Banner {
@@ -75,6 +77,12 @@ export class World {
   diff: [number, number, number];
   hpScale = 1;
   rateScale = 1;
+  // daily twist knobs
+  hpMult = 1;
+  scoreMult = 1;
+  cacheRate = 1;
+  twistSnow = 0;
+  twist: Twist | null = null;
   pbullets = new BulletPool(600);
   ebullets = new BulletPool(1100);
   enemies: Enemy[] = [];
@@ -132,10 +140,13 @@ export class World {
   constructor(public scene: Phaser.Scene, public audio: Audio, public bg: Background, public mode: string, shipKey: string, touch: boolean) {
     this.diff = DIFFICULTY[save.data.settings.difficulty] ?? DIFFICULTY.NORMAL;
     this.fx = new FX(scene);
-    this.fx.shakeEnabled = save.data.settings.shake;
-    this.icy = mode === "whiteout" || mode === "daily";
+    this.icy = mode === "whiteout" || mode === "daily" || mode === "prologue";
     this.player = new Player(this, shipKey);
     this.director = new Director(this, mode);
+    if (mode === "daily") {
+      this.twist = todaysTwist();
+      this.twist.apply(this);
+    }
     this.autofire = save.data.settings.autofire || touch;
     this.autoMissiles = touch;
     bg.speed = 1;
@@ -178,7 +189,7 @@ export class World {
     if (frost) shape = shape === "orb" ? "orb" : shape;
     const b = this.ebullets.spawn(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, dmg, radius * 0.75);
     if (!b) return null;
-    b.frame = bulletTex(this.scene, frost ? [150, 210, 255] : color, radius, shape);
+    b.frame = bulletTex(this.scene, hiVis() ? HIVIS_COLOR : frost ? [150, 210, 255] : color, radius, shape);
     b.color = color;
     b.rotate = shape === "needle" || shape === "crescent" || shape === "shard" || shape === "cane" || shape === "feather" || shape === "bolt";
     b.turn = o.turn ?? 0;
@@ -195,7 +206,7 @@ export class World {
 
   addScore(pts: number, x?: number, y?: number, label?: string, color: RGB = GOLD): void {
     if (this.player.doubleScore > 0) pts *= 2;
-    this.score += Math.floor(pts);
+    this.score += Math.floor(pts * this.scoreMult);
     if (x !== undefined && y !== undefined && label) this.fx.text(x, y, label, color, 18, 0.9);
   }
 
@@ -563,6 +574,8 @@ export class World {
     if (!this.result) this.playTime += realDt;
     this.fx.update(dt);
     this.bg.update(dt);
+    // the blizzard muffles the music
+    this.audio.muffle = this.winterWeather ? clamp(this.bg.whiteout * 1.8 + Math.max(0, this.bg.snowNow - 0.45) * 1.2, 0, 0.9) : 0;
     this.updateTimers(dt);
     this.director.update(dt);
     const p = this.player;

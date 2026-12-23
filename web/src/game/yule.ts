@@ -368,3 +368,120 @@ export class RedSleigh extends Boss {
     this.drawPartBars(d, ox, oy, [255, 90, 90]);
   }
 }
+
+// =============================================================================================
+/** WHITEOUT finale: Krampus rides the Red Sleigh. Each phase thickens the blizzard; Krampus can be knocked
+ *  off the sleigh (breakable rider) and climbs back on at the next phase. */
+export class YuleStorm extends RedSleigh {
+  rider: Part;
+  sackPull = 0;
+  rampage = 0;
+  marks: { x: number; t: number }[] = [];
+  gustT = 6;
+  constructor(world: World, power = 1) {
+    super(world, power);
+    this.name = "YULE STORM";
+    this.title = "Krampus Rides the Red Sleigh";
+    this.baseHp = 8800;
+    this.radius = 84;
+    this.theme = [255, 60, 80];
+    this.score = 120000;
+    this.phaseAt = [0.7, 0.36];
+    this.initBoss();
+    this.rider = new Part(this.x, this.y, 46, 1500 * world.diff[1] * power, 1, 20);
+    this.rider.breakable = true;
+    this.rider.showBar = true;
+    this.parts = [...this.deer, this.rider];
+  }
+  riderPos(): [number, number] {
+    return [this.x - this.dir * 62, this.y - 52 + Math.sin(this.t * 4) * 4];
+  }
+  pull(x: number, y: number): [number, number] {
+    return Krampus.prototype.pull.call(this as unknown as Krampus, x, y);
+  }
+  statusNote(): [string, RGB] | null {
+    if (this.sackPull > 0) return ["THE SACK PULLS YOU IN  -  RESIST!", [255, 140, 120]];
+    if (this.marks.length) return ["YOU'RE ON THE NAUGHTY LIST", [255, 90, 90]];
+    if (!this.rider.alive) return ["KRAMPUS IS DOWN  -  HIT THE SLEIGH!", GOLD];
+    return super.statusNote();
+  }
+  update(dt: number): void {
+    super.update(dt);
+    const [rx, ry] = this.riderPos();
+    this.rider.x = rx;
+    this.rider.y = ry;
+    this.sackPull = Math.max(0, this.sackPull - dt);
+    for (const m of this.marks) m.t += dt;
+    this.marks = this.marks.filter((m) => m.t < 1.4);
+    if (this.state !== "fight") return;
+    const w = this.world;
+    // the storm worsens with every phase
+    this.gustT -= dt;
+    if (this.gustT <= 0) {
+      this.gustT = [9, 6.5, 4.5][this.phase] ?? 6;
+      w.bg.gust = rng.sign() * (120 + 80 * this.phase);
+      if (this.phase >= 2) w.startWhiteout(2.2);
+    }
+    if (this.rider.alive && Math.random() < 0.25) w.fx.particles.emit(rx + fxr(-30, 30), ry + 30, fxr(-20, 20), fxr(-60, -20), 0.8, 8, 2, EMBER, "dot");
+  }
+  enterPhase(p: number): void {
+    super.enterPhase(p);
+    const w = this.world;
+    this.sackPull = 0;
+    w.bg.snow = [0.6, 0.9, 1][p] ?? 1;
+    if (p === 1) {
+      w.banner("THE STORM DEEPENS", [200, 230, 255], 2, "WIND AND SNOW PUSH YOUR SHIP", true);
+      w.startWhiteout(2.5);
+    } else if (p === 2) {
+      w.bg.setTheme("crimson");
+      w.fx.doFlash(0.5, [255, 60, 60]);
+    }
+    if (!this.rider.alive) {
+      this.rider.alive = true;
+      this.rider.hp = this.rider.maxHp;
+      w.fx.text(this.x, this.y - 90, "KRAMPUS CLIMBS BACK ON", [255, 120, 120], 20, 1.4, -40);
+    }
+  }
+  onPartDestroyed(part: Part): void {
+    super.onPartDestroyed(part);
+    if (part === this.rider) {
+      const w = this.world;
+      w.banner("KRAMPUS THROWN OFF", GOLD, 1.6, "HIS ATTACKS STOP UNTIL THE NEXT PHASE", true);
+      for (let i = 0; i < 3; i++) w.drop(part.x + (i - 1) * 50, part.y, rng.pick(["shield", "repair", w.player.weapon]));
+    }
+  }
+  attacks(): (() => Script)[] {
+    const k = Krampus.prototype;
+    const a: (() => Script)[] = [this.presentBombs, this.candyCanes];
+    if (this.phase >= 1) a.push(this.reindeerCharge, this.chimneyRain);
+    if (this.phase >= 2) a.push(this.hohoho);
+    if (this.rider.alive) {
+      a.push(k.chainWhip, k.bellToll);
+      if (this.phase >= 1) a.push(k.coalBarrage, k.naughtyList);
+      if (this.phase >= 2) a.push(k.sackSnatch);
+    }
+    return a;
+  }
+  finalExplosion(): void {
+    super.finalExplosion();
+    this.world.banner("MERRY WHITEOUT", GOLD, 3.4, "KRAMPUS AND THE SLEIGH ARE DEFEATED  -  THE STORM IS OVER");
+  }
+  draw(d: Draw, ox: number, oy: number): void {
+    for (const m of this.marks) {
+      const k = 1 - m.t / 1.4;
+      d.rect(L.GLOW, m.x + ox - 16, 0, 32, H, [255, 40, 40], 0.08 * k);
+      d.text(L.GLOW, "!", m.x + ox, 30 + oy, 26, [255, 80, 80], 0.5, 0.5, k, "title");
+    }
+    super.draw(d, ox, oy);
+    const q = this.rider;
+    if (q.alive) {
+      const flip = this.dir < 0;
+      d.glow(L.BOSS, q.x + ox, q.y + oy, 80, [220, 50, 70], 0.35);
+      d.imgS(L.BOSS, "krampus", q.x + ox, q.y + oy, 0.4, 0.4, 0, this.alpha, 0xffffff, 0, this.texOf("krampus"), flip);
+      if (q.flash > 0) d.flash(L.BOSS, "krampus", q.x + ox, q.y + oy, 0.4, 0, 0.5, 0xffffff, this.texOf("krampus"));
+      const sw = this.sackPull > 0 ? 1.15 + 0.08 * Math.sin(this.t * 20) : 1;
+      d.tex(L.BOSS, "sack", this.x + 120 + ox, this.y + 80 + oy, 0.55 * sw, Math.sin(this.t * 2) * 0.1);
+      if (this.sackPull > 0) d.glow(L.BOSS, this.x + 120 + ox, this.y + 80 + oy, 90, [255, 90, 60], 0.5);
+    }
+  }
+}

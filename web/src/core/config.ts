@@ -99,6 +99,8 @@ export const SHIPS: Record<string, ShipCfg> = {
     passive: "+35% damage, 1.5x Overdrive. MECHA mode slashes with an energy blade.", pierces: "EVERY WARD",
   },
 };
+/** The Overdrive form's display name for a ship (HELIX ZERO has its own). */
+export const titanName = (s: ShipCfg): string => (s.mecha ? "ZERO REQUIEM" : `${s.name} TITAN`);
 export const SHIP_ORDER = ["vanguard", "interceptor", "bulwark", "lancer", "wraith", "aurora", "valkyrie", "olympian", "zero"];
 /** Ship key -> warded bosses it pierces (by boss name). */
 export const WARDS: Record<string, string[]> = {

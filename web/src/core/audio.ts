@@ -73,6 +73,11 @@ export class Audio {
   private fadeOut = 0;
   private fadeIn = 0;
   private siren: AudioBuffer | null = null;
+  private filter: BiquadFilterNode | null = null;
+  /** 0 = clear, 1 = deep blizzard: music is low-passed so the storm sounds muffled. */
+  muffle = 0;
+  private muffleNow = 0;
+  private riserT = -9;
 
   constructor(private scene: Phaser.Scene) {}
 
@@ -149,6 +154,12 @@ export class Audio {
 
   update(dt: number): void {
     this.time += dt;
+    this.muffleNow += (this.muffle - this.muffleNow) * Math.min(1, dt * 1.5);
+    if (this.filter) {
+      // 18 kHz (open) down to ~700 Hz in a full whiteout
+      const f = 18000 * Math.pow(700 / 18000, Math.min(1, this.muffleNow));
+      this.filter.frequency.setTargetAtTime(f, this.filter.context.currentTime, 0.05);
+    }
     const m = this.music_ as Phaser.Sound.WebAudioSound | undefined;
     if (this.pending !== undefined) {
       if (this.fadeOut > 0 && m) {
@@ -176,6 +187,7 @@ export class Audio {
       if (file) {
         try {
           const s = this.sm.add(file, { loop: true, volume: 0 }) as Phaser.Sound.WebAudioSound;
+          this.routeMusic(s);
           s.play();
           this.music_ = s;
           this.fadeIn = 0.8;
@@ -189,6 +201,112 @@ export class Audio {
       this.fadeIn = Math.max(0, this.fadeIn - dt);
       m.setVolume((1 - this.fadeIn / 0.8) * this.musicVol());
     }
+  }
+
+  /** Send a music track through the shared low-pass filter instead of straight to the output. */
+  private routeMusic(s: Phaser.Sound.WebAudioSound): void {
+    try {
+      const sm = this.sm as Phaser.Sound.WebAudioSoundManager;
+      const ctx = sm.context;
+      if (!ctx) return;
+      if (!this.filter) {
+        this.filter = ctx.createBiquadFilter();
+        this.filter.type = "lowpass";
+        this.filter.frequency.value = 18000;
+        this.filter.Q.value = 0.7;
+        this.filter.connect(sm.destination);
+      }
+      const n = s as unknown as { pannerNode?: AudioNode; spatialNode?: AudioNode; volumeNode: AudioNode };
+      const out = n.pannerNode ?? n.spatialNode ?? n.volumeNode;
+      out.disconnect();
+      out.connect(this.filter);
+    } catch {
+      /* keep the default routing */
+    }
+  }
+
+  /** Short synthesized cue; all tones go through one envelope so they never click. */
+  private synth(build: (ctx: AudioContext, out: GainNode, t0: number) => number, vol: number): void {
+    const sm = this.sm as Phaser.Sound.WebAudioSoundManager;
+    const ctx = sm.context;
+    if (!ctx || this.sfxVol() <= 0 || ctx.state !== "running") return;
+    try {
+      const out = ctx.createGain();
+      out.gain.value = vol * this.sfxVol();
+      out.connect(sm.destination);
+      const end = build(ctx, out, ctx.currentTime);
+      setTimeout(() => out.disconnect(), (end + 0.2) * 1000);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  /** Transformation sting: a fast rising sweep into a bright major chord. */
+  transformSting(big = false): void {
+    this.synth((ctx, out, t0) => {
+      const sweep = ctx.createOscillator();
+      const sg = ctx.createGain();
+      sweep.type = "sawtooth";
+      sweep.frequency.setValueAtTime(big ? 110 : 220, t0);
+      sweep.frequency.exponentialRampToValueAtTime(big ? 880 : 1100, t0 + (big ? 0.45 : 0.22));
+      sg.gain.setValueAtTime(0.0001, t0);
+      sg.gain.exponentialRampToValueAtTime(0.25, t0 + 0.05);
+      sg.gain.exponentialRampToValueAtTime(0.0001, t0 + (big ? 0.5 : 0.26));
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 3000;
+      sweep.connect(lp).connect(sg).connect(out);
+      sweep.start(t0);
+      sweep.stop(t0 + (big ? 0.55 : 0.3));
+      const at = t0 + (big ? 0.42 : 0.2);
+      const len = big ? 1.1 : 0.45;
+      for (const [i, f] of (big ? [261.6, 329.6, 392, 523.3] : [523.3, 659.3, 784]).entries()) {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = i % 2 ? "triangle" : "square";
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.exponentialRampToValueAtTime(0.09, at + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+        o.connect(g).connect(out);
+        o.start(at);
+        o.stop(at + len + 0.05);
+      }
+      return (big ? 0.42 : 0.2) + len;
+    }, big ? 0.6 : 0.4);
+  }
+
+  /** Rising warning tone that peaks exactly when a boss attack lands. */
+  riser(dur: number): void {
+    if (this.time - this.riserT < 0.6) return;
+    this.riserT = this.time;
+    const d = Math.max(0.3, Math.min(2.5, dur));
+    this.synth((ctx, out, t0) => {
+      const o = ctx.createOscillator();
+      const o2 = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "sawtooth";
+      o2.type = "sine";
+      o.frequency.setValueAtTime(140, t0);
+      o.frequency.exponentialRampToValueAtTime(900, t0 + d);
+      o2.frequency.setValueAtTime(283, t0);
+      o2.frequency.exponentialRampToValueAtTime(1810, t0 + d);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.14, t0 + d * 0.9);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.08);
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.setValueAtTime(500, t0);
+      lp.frequency.exponentialRampToValueAtTime(4000, t0 + d);
+      o.connect(lp);
+      o2.connect(lp);
+      lp.connect(g).connect(out);
+      o.start(t0);
+      o2.start(t0);
+      o.stop(t0 + d + 0.1);
+      o2.stop(t0 + d + 0.1);
+      return d + 0.1;
+    }, 0.5);
   }
 
   pauseAll(p: boolean): void {

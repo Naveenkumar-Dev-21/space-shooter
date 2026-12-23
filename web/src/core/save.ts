@@ -22,6 +22,10 @@ export interface SaveData {
     showFps: boolean;
     autofire: boolean;
     touchOffset: number;
+    quality: "AUTO" | "HIGH" | "LOW";
+    shakeLevel: "FULL" | "REDUCED" | "OFF";
+    reducedFlash: boolean;
+    hiVis: boolean;
   };
   scores: Record<string, ScoreEntry[]>;
   codex: Record<string, number>; // surprise id -> times found
@@ -29,7 +33,9 @@ export interface SaveData {
   daily: { day: string; best: number; tries: number };
   stats: { runs: number; kills: number; bosses: number; titans: number; surprises: number; playSeconds: number };
   unlocks: { ships: string[]; skins: string[]; skin: string; perks: string[] };
+  livery: Record<string, string>; // ship key -> livery key
   tutorial: boolean;
+  prologue: boolean; // first-launch HELIX ZERO prologue seen
   lastShip: string;
   grades: Record<string, string>; // best grade per boss
   flight: { points: number; days: string[]; storms: string[]; trial: string };
@@ -38,14 +44,17 @@ export interface SaveData {
 export function defaultSave(): SaveData {
   return {
     v: 1,
-    settings: { music: 0.7, sfx: 0.8, shake: true, haptics: true, difficulty: "NORMAL", showFps: false, autofire: true, touchOffset: 90 },
+    settings: { music: 0.7, sfx: 0.8, shake: true, haptics: true, difficulty: "NORMAL", showFps: false, autofire: true, touchOffset: 90,
+      quality: "AUTO", shakeLevel: "FULL", reducedFlash: false, hiVis: false },
     scores: {},
     codex: {},
     gift: { last: "", streak: 0, total: 0, pending: "" },
     daily: { day: "", best: 0, tries: 0 },
     stats: { runs: 0, kills: 0, bosses: 0, titans: 0, surprises: 0, playSeconds: 0 },
     unlocks: { ships: ["vanguard", "interceptor", "bulwark"], skins: ["default"], skin: "default", perks: [] },
+    livery: {},
     tutorial: false,
+    prologue: false,
     lastShip: "vanguard",
     grades: {},
     flight: { points: 0, days: [], storms: [], trial: "" },
@@ -75,7 +84,12 @@ class SaveStore {
   async load(): Promise<void> {
     try {
       const raw = await platform.load(KEY);
-      if (raw) this.data = merge(defaultSave(), JSON.parse(raw));
+      if (raw) {
+        const loaded = JSON.parse(raw);
+        this.data = merge(defaultSave(), loaded);
+        // older saves only had an on/off shake toggle
+        if (loaded?.settings && loaded.settings.shakeLevel === undefined && loaded.settings.shake === false) this.data.settings.shakeLevel = "OFF";
+      }
     } catch (e) {
       console.warn("[save] could not load save; playing on defaults without overwriting", e);
     }
@@ -135,6 +149,11 @@ class SaveStore {
   nextUnlock(): { name: string; need: number } | null {
     const k = SHIP_ORDER.find((k) => SHIPS[k].unlock > this.data.flight.points);
     return k ? { name: SHIPS[k].name, need: SHIPS[k].unlock } : null;
+  }
+
+  /** Distinct days the player has flown (unlocks liveries). */
+  daysFlown(): number {
+    return this.data.flight.days.length;
   }
 
   giftAvailable(): boolean {

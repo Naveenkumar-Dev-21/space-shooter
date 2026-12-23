@@ -91,6 +91,7 @@ export const BOSS_SKILLS: Record<string, [SkillKind, string]> = {
   KRAMPUS: ["reflect", "PUNISHMENT"],
   "GLACIER MAW": ["regen", "REFREEZE"],
   "THE RED SLEIGH": ["summon", "WORKSHOP ELVES"],
+  "YULE STORM": ["frenzy", "STORM OF COAL"],
 };
 
 interface Shell {
@@ -376,7 +377,8 @@ export class Boss extends Enemy {
     const w = this.world;
     w.fx.explode(part.x, part.y, 130, ORANGE);
     w.audio.play("explode_big");
-    w.fx.shake(0.35);
+    w.fx.shake(0.45);
+    w.hitstop(0.08);
     w.addScore(1500, part.x, part.y, "+1500");
     w.haptic("medium");
     if (part.breakable) this.stagger(1.6, "SYSTEM DAMAGED");
@@ -416,6 +418,7 @@ export class Boss extends Enemy {
     const w = this.world;
     w.audio.play("laser_charge");
     w.audio.play("teleport", 0.7);
+    w.audio.riser(dur);
     w.banner("TRANSFORMING", this.theme, dur, label, true);
     w.haptic("heavy");
   }
@@ -612,6 +615,12 @@ export class Boss extends Enemy {
     }
     this.updateRig(dt);
     this.updateShells(dt);
+    for (const b of this.beams)
+      if (!b.cued && b.warm >= 0.35 && b.t < 0.1) {
+        // charge-up tone that peaks as the beam fires
+        b.cued = true;
+        w.audio.riser(b.warm);
+      }
     for (const b of this.beams) b.update(dt);
     this.beams = this.beams.filter((b) => b.alive);
   }
@@ -629,6 +638,10 @@ export class Boss extends Enemy {
     w.fx.burst(this.x, this.y, GOLD, 80, 900, 1.4, 22, "spark", 1.5);
     w.fx.doFlash(1);
     w.fx.shake(1);
+    // freeze-frame on the killing blow, then the blast plays out in slow motion
+    w.hitstop(0.22);
+    w.slowmo(1.1);
+    w.fx.ring(this.x, this.y, 60, 1500, 0.7, [255, 255, 255], 14);
     w.audio.play("explode_huge");
     w.audio.play("bomb");
     w.haptic("success");

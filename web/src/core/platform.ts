@@ -80,6 +80,21 @@ export const platform = {
     }
   },
 
+  // ---- CDN assets (public/cdn-assets, uploaded by `rundot deploy`) -----------------------
+  /** A loadable URL for a CDN asset: the SDK fetches it (manifest-resolved, cache-busted) and we hand Phaser a blob URL.
+   *  Outside RUN, the dev server serves the folder as-is. */
+  async cdnUrl(path: string): Promise<string> {
+    if (api?.cdn?.fetchAsset) {
+      try {
+        const blob: Blob = await api.cdn.fetchAsset(path, { timeout: 60000 });
+        return URL.createObjectURL(blob);
+      } catch (e) {
+        console.warn("[platform] CDN fetch failed", path, e);
+      }
+    }
+    return "cdn-assets/" + path;
+  },
+
   // ---- leaderboards -------------------------------------------------------------------
   async submitScore(mode: string, score: number, duration: number, meta: Record<string, unknown>): Promise<number | null> {
     if (!api?.leaderboard) return null;
@@ -138,6 +153,33 @@ export const platform = {
     } catch (e) {
       console.warn("[platform] share failed", e);
       return false;
+    }
+  },
+
+  /** Share a picture of the run. Uses the RUN share sheet with the file when the host supports it, otherwise
+   *  a tracked share link; outside RUN (local dev) the picture is downloaded. */
+  async shareImage(blob: Blob, title: string, text: string, params: Record<string, string>): Promise<"file" | "link" | "download" | null> {
+    try {
+      if (api?.social) {
+        const can = await api.social.canShareFileAsync?.().catch(() => null);
+        if (can?.supported && api.social.shareFileAsync) {
+          const r = await api.social.shareFileAsync({ data: blob, filename: "helix-vanguard.jpg", mimeType: "image/jpeg", title, text });
+          return r?.cancelled ? null : "file";
+        }
+        return (await this.share(title, text, params)) ? "link" : null;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "helix-vanguard.jpg";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      return "download";
+    } catch (e) {
+      console.warn("[platform] image share failed", e);
+      return (await this.share(title, text, params)) ? "link" : null;
     }
   },
 

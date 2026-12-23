@@ -6,7 +6,7 @@ import { BossClass, Dreadnought, Citadel, HiveQueen } from "./bosses";
 import { Gemini, Leviathan, Mirage, Ares, Omega } from "./warbosses";
 import { SnowCache, SnowGlobe, GlacierMaw, FrostBrute, FROST } from "./winter";
 import { Zeus, Poseidon, Hades, Odin, Thor, Fenrir } from "./myth";
-import { Krampus, RedSleigh } from "./yule";
+import { Krampus, RedSleigh, YuleStorm } from "./yule";
 import type { World } from "./world";
 
 export const BOSSES: BossClass[] = [Dreadnought, Gemini, Citadel, Leviathan, Mirage, HiveQueen, Ares, Omega];
@@ -14,11 +14,11 @@ export const MYTH_BOSSES: BossClass[] = [Zeus, Poseidon, Hades, Odin, Thor, Fenr
 export const WINTER_BOSSES: BossClass[] = [SnowGlobe, Krampus, GlacierMaw, RedSleigh];
 export const ALL_BOSSES: BossClass[] = [
   Dreadnought, Gemini, Zeus, Citadel, Leviathan, Poseidon, Mirage, HiveQueen, Hades,
-  Ares, Odin, Thor, Omega, Fenrir, SnowGlobe, Krampus, GlacierMaw, RedSleigh,
+  Ares, Odin, Thor, Omega, Fenrir, SnowGlobe, Krampus, GlacierMaw, RedSleigh, YuleStorm,
 ];
 const THEME_OF = new Map<BossClass, string>([
   [Zeus, "olympus"], [Poseidon, "tide"], [Hades, "underworld"], [Odin, "aurora"], [Thor, "aurora"], [Fenrir, "frost"],
-  [SnowGlobe, "frost"], [Krampus, "crimson"], [GlacierMaw, "frost"], [RedSleigh, "aurora"],
+  [SnowGlobe, "frost"], [Krampus, "crimson"], [GlacierMaw, "frost"], [RedSleigh, "aurora"], [YuleStorm, "aurora"],
 ]);
 export const WAVES_PER_SECTOR = 3;
 
@@ -71,11 +71,13 @@ export class Director {
   pendingBoss: Stage | null = null;
 
   constructor(public world: World, public mode: string) {
-    this.winter = mode === "whiteout" || mode === "daily";
+    this.winter = mode === "whiteout" || mode === "daily" || mode === "prologue";
     this.stages = this.buildStages();
   }
 
   buildStages(): Stage[] | null {
+    if (this.mode === "prologue")
+      return [{ type: "wave", n: 1, d: 5, title: "HELIX ZERO", sub: "PROLOGUE  -  THE FINAL MACHINE", theme: "frost", music: "level1", snow: 0.45, winter: true }];
     if (this.winter) {
       return [
         { type: "wave", n: 1, d: 2, title: "WHITEOUT", sub: "SOMETHING IS WAITING IN THE SNOW", theme: "frost", music: "level1", snow: 0.35, winter: true },
@@ -84,7 +86,7 @@ export class Director {
         { type: "boss", boss: Krampus, power: 0.9, theme: "crimson", snow: 0.6, winter: true },
         { type: "wave", n: 3, d: 6, title: "WAVE 3", sub: "THE FROZEN FLEET", theme: "aurora", music: "level2", snow: 0.7, winter: true },
         { type: "boss", boss: GlacierMaw, power: 1, theme: "frost", snow: 0.8, winter: true },
-        { type: "boss", boss: RedSleigh, power: 1, theme: "aurora", snow: 0.6, winter: true },
+        { type: "boss", boss: YuleStorm, power: 1, theme: "aurora", snow: 0.6, winter: true },
       ];
     }
     if (this.mode === "pantheon") {
@@ -145,7 +147,7 @@ export class Director {
     }
     const sec = SECTORS[st.sector ?? 0];
     w.bg.setTheme(st.theme ?? sec.theme);
-    w.bg.snow = st.snow ?? (this.winter ? 0.5 : 0);
+    w.bg.snow = Math.min(1, (st.snow ?? (this.winter ? 0.5 : 0)) + (this.winter ? w.twistSnow : 0));
     w.winterWeather = !!st.winter;
     if (st.type === "wave") {
       this.waveNo = st.n!;
@@ -156,7 +158,7 @@ export class Director {
       this.label = total ? `WAVE ${st.n} / ${total}` : `WAVE ${st.n}`;
       w.audio.music(st.music ?? sec.music);
       const sub = st.sub ?? (this.mode === "campaign" && (st.n! - 1) % WAVES_PER_SECTOR === 0 ? sec.title : st.belt ? "ASTEROID BELT" : "");
-      w.banner(st.title ?? `WAVE ${st.n}`, this.winter ? ICE : CYAN, 2.4, sub);
+      w.banner(st.title ?? `WAVE ${st.n}`, this.winter ? ICE : CYAN, 2.4, w.twist && st.n === 1 ? `TODAY'S TWIST: ${w.twist.name}  -  ${w.twist.desc.toUpperCase()}` : sub);
       w.audio.play("wave");
       this.schedule = this.makeWave(d, !!st.belt);
       if (this.winter) {
@@ -196,7 +198,7 @@ export class Director {
       if (this.winter) {
         this.cacheT -= dt;
         if (this.cacheT <= 0) {
-          this.cacheT = rng.range(4, 6.5);
+          this.cacheT = rng.range(4, 6.5) / w.cacheRate;
           w.spawn(new SnowCache(w, rng.range(80, W - 80), -50));
         }
       }

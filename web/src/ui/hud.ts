@@ -1,7 +1,7 @@
 // Portrait HUD: score/combo, wave, boss bar, hull/shield, forms, weapon, mode + overdrive, touch buttons,
 // banners, boss WARNING, Snow Surprise reveal card.
 import { Draw, L, ADD } from "../core/draw";
-import { W, H, RGB, CYAN, GOLD, WHITE, RED, GREY, DIM, ICE, WEAPONS, MAX_WEAPON_LEVEL, MODES as GAME_MODES, hex } from "../core/config";
+import { W, H, RGB, CYAN, GOLD, WHITE, RED, GREY, DIM, ICE, WEAPONS, MAX_WEAPON_LEVEL, MODES as GAME_MODES, hex, titanName } from "../core/config";
 import { InputMgr, Rect } from "../core/input";
 import { panel, bar, wrap } from "./ui";
 import { MODES as SHIP_MODES, OVERDRIVE_MAX, TITAN_COLOR } from "../game/transform";
@@ -125,7 +125,7 @@ export class HUD {
     if (!inp.touchMode) {
       const x0 = wr.x + 140;
       d.text(l, WEAPONS[p.weapon].name, x0, wr.y + 12, 15, wc, 0, 0, 1, "ui");
-      d.text(l, tf.titanState !== "off" ? "VANGUARD TITAN" : SHIP_MODES[tf.mode].name, x0, wr.y + 36, 14, tcol, 0, 0, 1, "ui");
+      d.text(l, tf.titanState !== "off" ? titanName(w.player.cfg) : SHIP_MODES[tf.mode].name, x0, wr.y + 36, 14, tcol, 0, 0, 1, "ui");
       d.text(l, "[C]", x0 + 180, wr.y + 38, 11, GREY, 0, 0, 1, "narrow");
       const full = tf.meter >= OVERDRIVE_MAX && tf.titanState === "off";
       d.text(l, full ? "OVERDRIVE READY [V]" : "OVERDRIVE", x0, wr.y + 58, 12, full && Math.floor(this.t * 5) % 2 ? WHITE : TITAN_COLOR, 0, 0, 1, "narrow");

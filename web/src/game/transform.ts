@@ -1,10 +1,12 @@
-// Player transformation: Fighter / Strike Jet / Bulwark modes and the OVERDRIVE "Vanguard Titan" mech.
+// Player transformation: Fighter / Strike Jet / Bulwark modes and the OVERDRIVE Titan mech (one per ship).
 // The ship is a rig (hull + per-ship wing pieces + guns + Titan forearms/shoulder cannons) whose pieces ease
 // between per-mode layouts, so every switch is visibly animated.
 import { Draw, L, ADD } from "../core/draw";
-import { W, RGB, CYAN, hex, clamp } from "../core/config";
+import { W, RGB, CYAN, hex, clamp, titanName } from "../core/config";
 import { fxr } from "../core/rng";
 import type { Player } from "./player";
+import { save } from "../core/save";
+import { liveryArt } from "./aiart";
 
 export interface ModeCfg {
   name: string;
@@ -118,7 +120,9 @@ export class Transformer {
     this.mode = order[(i + d + order.length) % order.length];
     if (this.mode === "mecha") {
       p.world.banner("MECHA MODE", MODES.mecha.color, 1.2, "ENERGY BLADE READY", true);
-      p.world.audio.play("laser_charge", 0.6);
+      p.world.slowmo(0.45);
+      p.world.fx.ring(p.x, p.y, 10, 180, 0.4, MODES.mecha.color, 4);
+      p.world.audio.transformSting(false);
     }
     this.cd = 0.35;
     this.morphT = 0.3;
@@ -156,11 +160,12 @@ export class Transformer {
     p.invuln = Math.max(p.invuln, RISE_TIME);
     w.slowmo(0.9);
     w.audio.play("laser_charge");
+    w.audio.transformSting(true);
     w.audio.play("voice_levelup");
     w.fx.doFlash(0.5, TITAN_COLOR);
     w.fx.ring(p.x, p.y, 10, 300, 0.7, TITAN_COLOR, 6);
     w.fx.shake(0.6);
-    w.banner("OVERDRIVE", TITAN_COLOR, 1.8, p.cfg.mecha ? "ZERO REQUIEM  -  BLADE OF THE STORM" : "VANGUARD TITAN ONLINE");
+    w.banner("OVERDRIVE", TITAN_COLOR, 1.8, p.cfg.mecha ? "ZERO REQUIEM  -  BLADE OF THE STORM" : `${titanName(p.cfg)} ONLINE`);
     w.haptic("heavy");
     w.stats.titans++;
   }
@@ -186,6 +191,9 @@ export class Transformer {
       if (this.titanT <= 0) {
         this.titanState = "active";
         this.titanT = TITAN_TIME;
+        w.hitstop(0.1);
+        w.fx.doFlash(0.55, TITAN_COLOR);
+        w.fx.shake(0.7);
         w.fx.ring(p.x, p.y, 20, 420, 0.6, TITAN_COLOR, 5);
         w.audio.play("beam");
         w.audio.play("explode_big", 0.6);
@@ -404,12 +412,12 @@ export class Transformer {
   /** Painted HELIX ZERO: plane -> sequence-sheet stages -> mecha, cross-faded by mechaK. */
   drawZeroArt(d: Draw, x0: number, y0: number, k: number, g: number, sw: number, alpha: number): boolean {
     const tx = d.scene.textures;
-    if (!tx.exists("ai_player_zero") || !tx.exists("ai_player_zero_mecha")) return false;
+    const back = tx.exists("ai_player_zero_mecha_back");
+    if (!tx.exists("ai_player_zero") || (!back && !tx.exists("ai_player_zero_mecha"))) return false;
     const p = this.p;
-    const frames = ["ai_player_zero"];
+    const frames = ["ai_" + liveryArt(d.scene, "zero", save.data.livery.zero ?? "default")];
     // the mecha faces the enemies (rear view): use only the sheet's plane-side stages, which read as top-down,
     // and skip its front-facing mecha stages (6-8) so ZERO never turns toward the player mid-morph
-    const back = tx.exists("ai_player_zero_mecha_back");
     for (const i of back ? [2, 3, 4] : [2, 3, 4, 6, 7, 8]) if (tx.exists("ai_zero_seq" + i)) frames.push("ai_zero_seq" + i);
     frames.push(back ? "ai_player_zero_mecha_back" : "ai_player_zero_mecha");
     const heights = frames.map((_, i) => 118 + (172 - 118) * (i / (frames.length - 1)));

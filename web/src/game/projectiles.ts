@@ -3,6 +3,7 @@ import { Draw, L, ADD, ATLAS, BulletShape } from "../core/draw";
 import { W, H, RGB, hex, TAU, wrapAngle } from "../core/config";
 import { fxr } from "../core/rng";
 import type { FX } from "./fx";
+import { hiVis } from "../core/quality";
 
 export const faceUp = (dx: number, dy: number): number => Math.atan2(dy, dx) + Math.PI / 2;
 export const faceDown = (dx: number, dy: number): number => Math.atan2(dy, dx) - Math.PI / 2;
@@ -127,6 +128,7 @@ export class BulletPool {
     }
   }
   drawEnemy(d: Draw, ox: number, oy: number): void {
+    if (hiVis()) for (const b of this.active) d.tex(L.ESHOT, "hv_back", b.x + ox, b.y + oy, Math.max(0.45, (b.r * 3.2) / 64));
     for (const b of this.active) {
       const rot = b.rotate ? Math.atan2(b.vy, b.vx) : 0;
       d.img(L.ESHOT, b.frame, b.x + ox, b.y + oy, b.scale, rot, 1, 0xffffff, ADD, b.frame);
@@ -198,6 +200,7 @@ export class Beam {
   t = 0;
   alive = true;
   style: "beam" | "bolt" = "beam";
+  cued = false; // charge-up sound played
   constructor(
     public x: number, public y: number, public angle: number, public warm = 1.0, public dur = 1.5,
     public width = 26, public color: RGB = [255, 60, 120], public length = 2000, public dmg = 30,
