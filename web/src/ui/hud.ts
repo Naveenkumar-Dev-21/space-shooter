@@ -103,8 +103,7 @@ export class HUD {
     for (const f of Object.values(p.forms)) {
       const r: Rect = { x: fx, y: hp.y - 46, w: 40, h: 40 };
       panel(d, l, r, f.color, 0.6, 1, false);
-      const fw = Math.max(w.frameW(f.icon), 1);
-      d.img(l, f.icon, r.x + 20, r.y + 18, 28 / fw);
+      d.fitImg(l, f.icon, r.x + 20, r.y + 18, 30);
       for (let k = 0; k < f.level; k++) d.rect(l, r.x + 6 + k * 10, r.y + r.h - 7, 8, 3, f.color);
       fx += 44;
     }

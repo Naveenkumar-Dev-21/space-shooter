@@ -130,6 +130,7 @@ export class World {
   warningName = "";
   result: "victory" | "gameover" | null = null;
   resultDelay = 0;
+  lastHitBy = ""; // what last hurt the player (analytics: what kills people)
   slow = 0;
   bossesKilled = 0;
   bossDamage = 0; // counts toward the community boss
@@ -161,12 +162,13 @@ export class World {
   constructor(public scene: Phaser.Scene, public audio: Audio, public bg: Background, public mode: string, shipKey: string, touch: boolean) {
     this.diff = DIFFICULTY[save.data.settings.difficulty] ?? DIFFICULTY.NORMAL;
     this.fx = new FX(scene);
-    this.icy = mode === "whiteout" || mode === "daily" || mode === "prologue" || mode === "quick";
+    this.icy = mode === "whiteout" || mode === "daily" || mode === "prologue" || mode === "quick" || mode === "xmas";
     this.player = new Player(this, shipKey);
     clearRage();
     // a softer start for brand-new pilots: slower enemy bullets for their first two runs
     if (save.data.stats.runs < 2 && mode !== "bossrush") this.dda = 0.85;
     this.director = new Director(this, mode);
+    if (mode === "xmas") this.cacheRate = 2.2; // Christmas: gifts everywhere
     if (mode === "daily") {
       this.twist = todaysTwist();
       this.twist.apply(this);
@@ -305,7 +307,7 @@ export class World {
   }
   onPlayerDeath(): void {
     this.deaths++;
-    platform.event("player_death", { mode: this.mode, at: this.boss ? this.boss.name : this.director.label, t: Math.round(this.playTime) });
+    platform.event("player_death", { mode: this.mode, at: this.boss ? this.boss.name : this.director.label, cause: this.lastHitBy, n: this.deaths, t: Math.round(this.playTime) });
     this.dda = Math.max(0.8, this.dda - 0.07);
   }
   hitstop(sec: number): void {
@@ -695,7 +697,7 @@ export class World {
     this.scoreShown += (this.score - this.scoreShown) * Math.min(1, 10 * realDt);
     if (p.gameOver && this.result === null) {
       this.result = "gameover";
-      this.resultDelay = 1.6;
+      this.resultDelay = 1.1;
       this.audio.play("voice_gameover");
       this.audio.music(null);
     }
@@ -840,7 +842,7 @@ export class World {
       const d2 = dx * dx + dy * dy;
       if (d2 < (pr + b.r) ** 2) {
         if (p.vulnerable) {
-          p.damage(b.dmg);
+          p.damage(b.dmg, this.boss ? "boss_bullet" : "bullet");
           if (b.frost) p.chill = 1.6;
           b.alive = false;
           fx.burst(b.x, b.y, b.color, 8, 200, 0.3, 10);
@@ -862,17 +864,17 @@ export class World {
       if ((e.x - p.x) ** 2 + (e.y - p.y) ** 2 < rr * rr) {
         if ((p.invincible > 0 || p.titan) && !e.isBoss) e.hit(999, e.x, e.y);
         else if (p.vulnerable) {
-          p.damage(e.ramDamage);
+          p.damage(e.ramDamage, e.isBoss ? "boss_ram" : "collision");
           if (!e.isBoss) e.hit(60, e.x, e.y);
         }
       }
     }
     if (boss) {
-      for (const beam of boss.beams) if (beam.hits(p.x, p.y, pr)) p.damage(beam.dmg);
+      for (const beam of boss.beams) if (beam.hits(p.x, p.y, pr)) p.damage(beam.dmg, "boss_beam");
       if (p.vulnerable && boss.state === "fight")
         for (const q of parts)
           if (q.alive && q.ram && (q.x - p.x) ** 2 + (q.y - p.y) ** 2 < (q.r * 0.8 + 14) ** 2) {
-            p.damage(q.ram);
+            p.damage(q.ram, "boss_ram");
             break;
           }
     }

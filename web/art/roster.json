@@ -1099,5 +1099,104 @@
    "art/raw/player_zero_mecha.png"
   ],
   "prompt": "Dramatic key art for a mobile space shooter game cover, painterly premium anime sci-fi illustration: the white, red and blue HELIX ZERO mecha from the reference image mid-transformation from jet fighter into humanoid mecha, wings unfolding, raising a glowing cyan energy sword, bursting through a swirling blizzard in deep space, snowflakes and aurora light, glowing ice crystals, a menacing red silhouette of a horned Krampus and a sleigh in the storm behind, strong rim light, high contrast, subject centered with empty dark space at the top third for a logo, no text, no letters, no logo, no watermark, no border"
+ },
+ {
+  "id": "skin_vanguard_candy",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a festive CANDY CANE Christmas livery: glossy white armor with bold diagonal candy-cane red stripes, small holly-leaf and gold bell decals, warm glowing red and gold engines and cores, a light dusting of snow on the wing tops. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_vanguard.png"
+  ],
+  "notes": "Christmas event livery (Dec 24-26)"
+ },
+ {
+  "id": "skin_interceptor_candy",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a festive CANDY CANE Christmas livery: glossy white armor with bold diagonal candy-cane red stripes, small holly-leaf and gold bell decals, warm glowing red and gold engines and cores, a light dusting of snow on the wing tops. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_interceptor.png"
+  ],
+  "notes": "Christmas event livery (Dec 24-26)"
+ },
+ {
+  "id": "skin_bulwark_candy",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a festive CANDY CANE Christmas livery: glossy white armor with bold diagonal candy-cane red stripes, small holly-leaf and gold bell decals, warm glowing red and gold engines and cores, a light dusting of snow on the wing tops. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_bulwark.png"
+  ],
+  "notes": "Christmas event livery (Dec 24-26)"
+ },
+ {
+  "id": "skin_lancer_candy",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a festive CANDY CANE Christmas livery: glossy white armor with bold diagonal candy-cane red stripes, small holly-leaf and gold bell decals, warm glowing red and gold engines and cores, a light dusting of snow on the wing tops. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_lancer.png"
+  ],
+  "notes": "Christmas event livery (Dec 24-26)"
+ },
+ {
+  "id": "skin_wraith_candy",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a festive CANDY CANE Christmas livery: glossy white armor with bold diagonal candy-cane red stripes, small holly-leaf and gold bell decals, warm glowing red and gold engines and cores, a light dusting of snow on the wing tops. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_wraith.png"
+  ],
+  "notes": "Christmas event livery (Dec 24-26)"
+ },
+ {
+  "id": "skin_aurora_candy",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a festive CANDY CANE Christmas livery: glossy white armor with bold diagonal candy-cane red stripes, small holly-leaf and gold bell decals, warm glowing red and gold engines and cores, a light dusting of snow on the wing tops. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_aurora.png"
+  ],
+  "notes": "Christmas event livery (Dec 24-26)"
+ },
+ {
+  "id": "skin_valkyrie_candy",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a festive CANDY CANE Christmas livery: glossy white armor with bold diagonal candy-cane red stripes, small holly-leaf and gold bell decals, warm glowing red and gold engines and cores, a light dusting of snow on the wing tops. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_valkyrie.png"
+  ],
+  "notes": "Christmas event livery (Dec 24-26)"
+ },
+ {
+  "id": "skin_olympian_candy",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a festive CANDY CANE Christmas livery: glossy white armor with bold diagonal candy-cane red stripes, small holly-leaf and gold bell decals, warm glowing red and gold engines and cores, a light dusting of snow on the wing tops. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_olympian.png"
+  ],
+  "notes": "Christmas event livery (Dec 24-26)"
+ },
+ {
+  "id": "skin_zero_candy",
+  "kind": "sprite",
+  "prompt": "premium 2D sci-fi anime mecha game sprite, top-down gameplay view, highly detailed layered mechanical armor plating, metallic shading, glowing energy cores, engine thrusters, crisp clean dark outline, strong contrast, single subject centered, isolated on a plain transparent background, no text, no numbers, no frame, no shadow on ground. Keep EXACTLY the same ship design, silhouette, wing shape and proportions as the reference image, only repaint it in a festive CANDY CANE Christmas livery: glossy white armor with bold diagonal candy-cane red stripes, small holly-leaf and gold bell decals, warm glowing red and gold engines and cores, a light dusting of snow on the wing tops. The craft faces straight UP (nose toward the top of the image), symmetrical.",
+  "size": 160,
+  "facing": "up",
+  "refs": [
+   "art/raw/player_zero.png"
+  ],
+  "notes": "Christmas event livery (Dec 24-26)"
  }
 ]

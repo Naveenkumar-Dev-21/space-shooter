@@ -71,7 +71,7 @@ export class Director {
   pendingBoss: Stage | null = null;
 
   constructor(public world: World, public mode: string) {
-    this.winter = mode === "whiteout" || mode === "daily" || mode === "prologue" || mode === "quick";
+    this.winter = mode === "whiteout" || mode === "daily" || mode === "prologue" || mode === "quick" || mode === "xmas";
     this.stages = this.buildStages();
   }
 
@@ -85,6 +85,13 @@ export class Director {
         { type: "boss", boss, power: 0.85, theme: THEME_OF.get(boss) ?? "frost", snow: 0.4, winter: true },
       ];
     }
+    if (this.mode === "xmas")
+      return [
+        { type: "wave", n: 1, d: 2, title: "CHRISTMAS RAID", sub: "THE SKY IS RAINING GIFTS", theme: "frost", music: "level1", snow: 0.6, winter: true },
+        { type: "boss", boss: RedSleigh, power: 0.85, theme: "aurora", snow: 0.5, winter: true },
+        { type: "wave", n: 2, d: 4, title: "SILENT NIGHT", sub: "SOMETHING IS INSIDE THE BIG PRESENT", theme: "crimson", music: "level2", snow: 0.8, winter: true },
+        { type: "boss", boss: Krampus, power: 0.95, theme: "crimson", snow: 0.6, winter: true },
+      ];
     if (this.winter) {
       return [
         { type: "wave", n: 1, d: 2, title: "WHITEOUT", sub: "SOMETHING IS WAITING IN THE SNOW", theme: "frost", music: "level1", snow: 0.35, winter: true },

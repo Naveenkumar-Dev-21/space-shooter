@@ -29,6 +29,9 @@ import { SURPRISES, KIND_COLOR } from "../game/winter";
 import { BOSS_SKILLS, SKILL_HINT } from "../game/bosses";
 import { HUD, Insets } from "./hud";
 import { trackFps } from "../core/quality";
+import { Ghost, GhostRecorder } from "../game/ghost";
+import { xmasActive, xmasEndsIn, xmasPlayed, markXmasPlayed, XMAS_ID } from "../game/event";
+import { SHIP_SCALE } from "../game/player";
 import { Menu, button, panel, bar, header, wrap } from "./ui";
 
 // ===============================================================================================
@@ -55,6 +58,7 @@ export interface Challenge {
   mode: string;
   ship: string;
   day: string;
+  ghost?: string; // the friend's recorded flight (see game/ghost.ts)
 }
 export interface Params {
   challenge: Challenge | null;
@@ -84,7 +88,10 @@ export class App {
     this.cur = new TitleScene(this);
     this.refreshInsets();
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden && this.cur instanceof PlayScene) this.cur.pause();
+      if (document.hidden && this.cur instanceof PlayScene) {
+        if (!this.cur.paused) this.cur.quitEvent("hidden");
+        this.cur.pause();
+      }
     });
     platform.onPause(() => {
       if (this.cur instanceof PlayScene) this.cur.pause();
@@ -95,7 +102,14 @@ export class App {
     else if (params.challenge && MODES[params.challenge.mode]) {
       platform.event("challenge_opened", { mode: params.challenge.mode });
       this.goto(new ChallengeScene(this, params.challenge));
-    } else if (!save.data.prologue && save.data.stats.runs === 0 && !params.bot) this.goto(new PlayScene(this, "prologue", "zero"));
+    } else if (save.data.stats.runs === 0 && !params.bot) this.firstFlight();
+  }
+  /** A brand-new player skips the menus and the scripted prologue: straight into a real QUICK STORM run,
+   *  with tips on screen and Overdrive filled early so they see the Titan in the first 20 seconds. */
+  firstFlight(): void {
+    save.data.prologue = true;
+    platform.funnel(3, "first_run_start");
+    this.start("quick", "vanguard");
   }
   refreshInsets(): void {
     const sa = platform.safeArea();
@@ -187,12 +201,16 @@ class TitleScene extends Scene {
     app.bg.snow = 0.45;
     app.bg.whiteout = 0;
     const dailyBest = save.data.daily.day === todayKey() ? save.data.daily.best : 0;
+    const xmas = xmasActive();
     this.menu = new Menu([
-      { label: "PLAY WHITEOUT", sub: "THE SNOW SURPRISE CAMPAIGN", primary: true, color: ICE, action: () => app.goto(new ShipScene(app, "whiteout")) },
-      { label: "QUICK STORM", sub: "3 MINUTES  -  ONE WAVE, ONE BOSS", color: [120, 230, 255], action: () => app.goto(new ShipScene(app, "quick")) },
+      ...(xmas
+        ? [{ label: "CHRISTMAS RAID", sub: `EVENT  -  ENDS IN ${xmasEndsIn()}  -  ${xmasPlayed() ? "CANDY CANE EARNED" : "CANDY CANE LIVERY"}`, primary: true, color: [255, 90, 100] as RGB, action: () => app.goto(new ShipScene(app, "xmas")) }]
+        : []),
+      { label: "PLAY WHITEOUT", sub: "THE SNOW SURPRISE CAMPAIGN", primary: !xmas, color: ICE, action: () => app.goto(new ShipScene(app, "whiteout")) },
+      ...(xmas ? [] : [{ label: "QUICK STORM", sub: "3 MINUTES  -  ONE WAVE, ONE BOSS", color: [120, 230, 255] as RGB, action: () => app.goto(new ShipScene(app, "quick")) }]),
       { label: "PANTHEON", sub: "GREEK & NORSE GODS", color: [255, 215, 110], action: () => app.goto(new ShipScene(app, "pantheon")) },
       { label: "DAILY STORM", sub: `TWIST: ${todaysTwist().name}  -  ${dailyBest ? `BEST ${dailyBest.toLocaleString("en-US")}` : `NEW STORM IN ${resetIn()}`}`, color: AURORA, action: () => app.goto(new ShipScene(app, "daily")) },
-      { label: "MORE MODES", sub: "CAMPAIGN  /  SURVIVAL  /  BOSS RUSH", action: () => app.goto(new ModeScene(app)) },
+      { label: "MORE MODES", sub: xmas ? "QUICK STORM  /  CAMPAIGN  /  SURVIVAL  /  BOSS RUSH" : "CAMPAIGN  /  SURVIVAL  /  BOSS RUSH", action: () => app.goto(new ModeScene(app)) },
     ], W / 2, H * 0.5, 560, 66, 10);
   }
   update(dt: number): void {
@@ -470,20 +488,24 @@ class GiftScene extends Scene {
   }
 }
 
+/** Mode select list: the Christmas event goes on top while it runs. */
+const modeList = (): string[] => (xmasActive() ? ["xmas", ...MODE_ORDER] : MODE_ORDER);
+
 // ===============================================================================================
 class ModeScene extends Scene {
   index = 0;
   update(dt: number): void {
     super.update(dt);
-    const n = MODE_ORDER.length;
+    const n = modeList().length;
     if (this.inp.navDown()) this.index = (this.index + 1) % n;
     if (this.inp.navUp()) this.index = (this.index - 1 + n) % n;
   }
   draw(d: Draw): void {
     backdrop(this.app, d, this.app.scene.game.loop.delta / 1000, 0.45);
     header(d, L.OVER, "SELECT MODE", "Choose your mission", this.app.insets.top + 120);
-    const h = Math.min(150, (H - this.app.insets.top - this.app.insets.bottom - 230) / MODE_ORDER.length - 12);
-    MODE_ORDER.forEach((key, i) => {
+    const modes = modeList();
+    const h = Math.min(150, (H - this.app.insets.top - this.app.insets.bottom - 230) / modes.length - 12);
+    modes.forEach((key, i) => {
       const m = MODES[key];
       const r: Rect = { x: 50, y: this.app.insets.top + 200 + i * (h + 12), w: W - 100, h };
       const focus = i === this.index && !this.inp.touchMode;
@@ -492,10 +514,9 @@ class ModeScene extends Scene {
         this.audio.play("ui_select");
         this.app.goto(new ShipScene(this.app, key));
       }
-      const fw = Math.max(this.app.d.scene.textures.getFrame("atlas", m.icon)?.width ?? 100, 1);
-      d.img(L.OVER, m.icon, r.x + 75, r.y + h / 2, 100 / fw);
+      d.fitImg(L.OVER, m.icon, r.x + 75, r.y + h / 2, Math.min(100, h - 16));
       d.text(L.OVER, m.name, r.x + 150, r.y + 32, 26, m.color, 0, 0.5, 1, "ui");
-      const desc = key === "daily" ? `${m.desc} Today's twist: ${todaysTwist().name} - ${todaysTwist().desc} New storm in ${resetIn().toLowerCase()}.` : m.desc;
+      const desc = key === "xmas" ? `${m.desc} Ends in ${xmasEndsIn().toLowerCase()}.` : key === "daily" ? `${m.desc} Today's twist: ${todaysTwist().name} - ${todaysTwist().desc} New storm in ${resetIn().toLowerCase()}.` : m.desc;
       wrap(d, desc, r.w - 180, 13, "narrow").slice(0, Math.floor((h - 50) / 18)).forEach((ln, j) => d.text(L.OVER, ln, r.x + 150, r.y + 58 + j * 18, 13, [200, 210, 235], 0, 0.5, 1, "narrow"));
       if (best) d.text(L.OVER, `BEST ${best.toLocaleString("en-US")}`, r.x + r.w - 20, r.y + 30, 13, GOLD, 1, 0.5, 1, "narrow");
     });
@@ -577,7 +598,7 @@ class ShipScene extends Scene {
     if (button(d, this.inp, L.OVER, lr, label, { primary: open || trial, color: open ? m.color : trial ? [255, 90, 110] : DIM, size: 26, disabled: !open && !trial, sub: trial ? "TRY HELIX ZERO ONCE TODAY" : undefined }, this.t) || (this.inp.pressedConfirm() && !this.inp.touchMode && (open || trial))) this.launch();
     backButton(this, d, () => this.app.goto(new TitleScene(this.app)));
   }
-  /** Livery picker: STANDARD / FROSTBITE (3 days flown) / AURUM (7 days flown). */
+  /** Livery picker: STANDARD / FROSTBITE (3 days flown) / AURUM (7 days flown) / CANDY CANE (Christmas event). */
   drawLiveries(d: Draw, ship: string, r: Rect): void {
     const scene = this.app.scene;
     const opts = LIVERIES.filter((l) => liveryAvailable(scene, ship, l.key));
@@ -587,9 +608,9 @@ class ShipScene extends Scene {
     const bw = (r.w - (opts.length - 1) * 8) / opts.length;
     opts.forEach((l, i) => {
       const br: Rect = { x: r.x + i * (bw + 8), y: r.y, w: bw, h: r.h };
-      const ok = days >= l.days;
-      const col: RGB = l.key === "frost" ? ICE : l.key === "gold" ? GOLD : [200, 210, 235];
-      const label = ok ? l.name : `${l.name}  ${days}/${l.days} DAYS`;
+      const ok = l.event ? l.event === XMAS_ID && xmasPlayed() : days >= l.days;
+      const col: RGB = l.key === "frost" ? ICE : l.key === "gold" ? GOLD : l.key === "candy" ? [255, 90, 100] : [200, 210, 235];
+      const label = ok ? l.name : l.event ? "XMAS EVENT" : opts.length > 3 ? `${l.name} ${days}/${l.days}` : `${l.name}  ${days}/${l.days} DAYS`;
       if (button(d, this.inp, L.OVER, br, label, { size: 12, focused: cur === l.key, color: ok ? col : DIM, disabled: !ok }, this.t)) {
         if (!ok) {
           this.audio.play("ui_error");
@@ -639,6 +660,13 @@ export class PlayScene extends Scene {
   target = 0; // friend-challenge score to beat
   beaten = false;
   pro = { mecha: false, od: false, titan: false, titanOn: false, short: false, endT: 0 };
+  first = false; // the player's very first run
+  milestone = 0;
+  odGift = false;
+  bossSeen = false;
+  rec = new GhostRecorder();
+  ghost: Ghost | null = null;
+  ghostShip = "vanguard";
   constructor(app: App, public mode: string, public ship: string) {
     super(app);
     rng.seed(mode === "daily" ? daySeed() : (Date.now() ^ (Math.random() * 1e9)) >>> 0);
@@ -646,7 +674,15 @@ export class PlayScene extends Scene {
     this.world = new World(app.scene, app.audio, app.bg, mode, ship, app.inp.touchMode || app.params.bot);
     this.bot = app.params.bot ? new Bot() : null;
     this.prologue = mode === "prologue";
-    if (app.challenge && app.challenge.mode === mode) this.target = app.challenge.score;
+    if (app.challenge && app.challenge.mode === mode) {
+      this.target = app.challenge.score;
+      const g = app.challenge.ghost ? new Ghost(app.challenge.ghost) : null;
+      if (g?.valid) {
+        this.ghost = g;
+        this.ghostShip = SHIPS[app.challenge.ship] ? app.challenge.ship : "vanguard";
+      }
+    }
+    this.first = !this.prologue && save.data.stats.runs === 0 && !app.params.bot;
     if (!this.prologue) this.applyGift();
     const w = this.world;
     if (app.params.god) w.player.lives = 99;
@@ -662,7 +698,7 @@ export class PlayScene extends Scene {
       save.data.daily.tries++;
     }
     save.touch();
-    platform.event("run_start", { mode, ship });
+    platform.event("run_start", { mode, ship, first: this.first, ghost: !!this.ghost });
     (window as unknown as { __helix: unknown }).__helix = this;
   }
   applyGift(): void {
@@ -693,10 +729,16 @@ export class PlayScene extends Scene {
     this.audio.pauseAll(true);
     this.pauseMenu = new Menu([
       { label: "RESUME", primary: true, action: () => this.resume() },
-      { label: "RESTART", action: () => this.app.start(this.mode, this.ship) },
+      { label: "RESTART", action: () => (this.quitEvent("restart"), this.app.start(this.mode, this.ship)) },
       { label: "SETTINGS", action: () => this.app.goto(new SettingsScene(this.app, this)) },
-      { label: "QUIT TO MENU", action: () => this.app.goto(new TitleScene(this.app)) },
+      { label: "QUIT TO MENU", action: () => (this.quitEvent("menu"), this.app.goto(new TitleScene(this.app))) },
     ], W / 2, H * 0.4, 480, 76, 14);
+  }
+  /** Analytics: a run left before it ended (restart, quit, app hidden). */
+  quitEvent(how: string): void {
+    if (this.ended || this.world.result) return;
+    const w = this.world;
+    platform.event("run_quit", { mode: this.mode, how, t: Math.round(w.playTime), at: w.boss ? w.boss.name : w.director.label, first: this.first });
   }
   resume(): void {
     this.paused = false;
@@ -743,6 +785,7 @@ export class PlayScene extends Scene {
       this.updatePrologue(dt);
       return;
     }
+    this.track();
     if (this.target && !this.beaten && w.score >= this.target) {
       this.beaten = true;
       w.banner("CHALLENGE BEATEN!", GOLD, 2.4, "KEEP GOING FOR A BIGGER LEAD", true);
@@ -756,6 +799,30 @@ export class PlayScene extends Scene {
     if (w.result && w.resultDelay <= 0 && !this.ended) {
       this.ended = true;
       this.app.goto(new ResultsScene(this.app, this));
+    }
+  }
+  /** Ghost recording, time milestones, and the first-run Overdrive taste. */
+  track(): void {
+    const w = this.world;
+    const t = w.playTime;
+    this.rec.step(t, w.player.x, w.player.y, w.score);
+    const MS = [10, 30, 60, 120, 180];
+    if (this.milestone < MS.length && t >= MS[this.milestone]) {
+      const m = MS[this.milestone++];
+      platform.event("run_time", { t: m, mode: this.mode, first: this.first });
+      if (this.first && m === 10) platform.funnel(4, "first_run_10s");
+      if (this.first && m === 60) platform.funnel(5, "first_run_60s");
+    }
+    if (w.boss && !this.bossSeen) {
+      this.bossSeen = true;
+      if (this.first) platform.funnel(6, "first_boss");
+    }
+    // first run: hand them a full Overdrive at 14 s so the Titan shows up in the opening seconds
+    const tf = w.player.tf;
+    if (this.first && !this.odGift && t >= 14 && tf.titanState === "off") {
+      this.odGift = true;
+      tf.charge(999);
+      this.audio.play("powerup");
     }
   }
   updatePerks(): void {
@@ -773,6 +840,7 @@ export class PlayScene extends Scene {
   draw(d: Draw): void {
     const w = this.world;
     w.draw(d);
+    if (this.ghost) this.drawGhost(d);
     this.hud.draw(d, w, this.inp, this.paused ? 0 : this.app.scene.game.loop.delta / 1000, this.app.insets, save.data.settings.showFps ? this.app.fps : null);
     if (this.target) this.drawTarget(d);
     if (this.prologue) this.drawPrologue(d);
@@ -856,13 +924,31 @@ export class PlayScene extends Scene {
     const col: RGB = this.beaten ? GOLD : [255, 150, 120];
     d.text(L.HUD, this.beaten ? "CHALLENGE BEATEN" : `BEAT ${this.target.toLocaleString("en-US")}`, W - 84, y, 12, col, 1, 0.5, 1, "narrow");
     bar(d, L.HUD, { x: W - 84 - 170, y: y + 10, w: 170, h: 5 }, f, col);
+    // ghost pace: ahead of or behind the friend's score at this moment of their run
+    const gs = this.ghost?.scoreAt(w.playTime);
+    if (gs !== null && gs !== undefined && !this.beaten) {
+      const diff = w.score - gs;
+      const ahead = diff >= 0;
+      d.text(L.HUD, `${ahead ? "AHEAD" : "BEHIND"} ${ahead ? "+" : "-"}${Math.abs(diff).toLocaleString("en-US")}`, W - 84, y + 30, 13, ahead ? [120, 255, 170] : [255, 110, 110], 1, 0.5, 1, "ui");
+    }
+  }
+  /** The friend's ship, replaying their flight as a see-through ghost. */
+  drawGhost(d: Draw): void {
+    const pos = this.ghost!.posAt(this.world.playTime);
+    if (!pos) return;
+    const s = SHIPS[this.ghostShip];
+    const a = 0.32 + 0.06 * Math.sin(this.t * 4);
+    d.glow(L.PLAYER, pos.x, pos.y, 46, [150, 220, 255], 0.18);
+    d.img(L.PLAYER, s.sprite, pos.x, pos.y, SHIP_SCALE, 0, a);
+    d.text(L.PLAYER, "FRIEND", pos.x, pos.y + 52, 11, [170, 225, 255], 0.5, 0.5, 0.7, "narrow");
   }
   drawTutorial(d: Draw): void {
     const t = this.world.playTime;
     for (const [a, b, touch, key] of TUTORIAL) {
       if (t < a || t > b) continue;
       const k = Math.min(1, (t - a) * 3, (b - t) * 3);
-      const s = this.inp.touchMode ? touch : key;
+      const od = this.odGift && a === 15 && this.world.player.tf.titanState === "off";
+      const s = od ? (this.inp.touchMode ? "OVERDRIVE IS FULL  -  TAP IT TO BECOME THE TITAN!" : "OVERDRIVE IS FULL  -  PRESS V TO BECOME THE TITAN!") : this.inp.touchMode ? touch : key;
       const y = H * 0.6;
       panel(d, L.HUDTOP, { x: 40, y: y - 34, w: W - 80, h: 68 }, ICE, 0.75 * k, 2, true);
       wrap(d, s, W - 120, 17, "ui").forEach((ln, i, arr) => d.text(L.HUDTOP, ln, W / 2, y + (i - (arr.length - 1) / 2) * 22, 17, WHITE, 0.5, 0.5, k, "ui"));
@@ -881,8 +967,7 @@ export class PlayScene extends Scene {
       const focus = i === this.perkIndex && !this.inp.touchMode;
       if (button(d, this.inp, L.OVERTOP, r, "", { focused: focus, color: k.color }, this.t)) w.choosePerk(i);
       d.glow(L.OVERTOP, r.x + 70, r.y + h / 2, 50, k.color, 0.4);
-      const fw = Math.max(1, this.app.scene.textures.getFrame("atlas", k.icon)?.width ?? 40);
-      d.img(L.OVERTOP, k.icon, r.x + 70, r.y + h / 2, 56 / fw);
+      d.fitImg(L.OVERTOP, k.icon, r.x + 70, r.y + h / 2, 84);
       d.text(L.OVERTOP, k.name, r.x + 140, r.y + 50, 24, k.color, 0, 0.5, 1, "ui");
       d.text(L.OVERTOP, k.desc, r.x + 140, r.y + 90, 16, [210, 220, 240], 0, 0.5, 1, "narrow");
       const taken = w.perksTaken[k.id] ?? 0;
@@ -924,6 +1009,7 @@ class ChallengeScene extends Scene {
     d.text(L.OVER, "SCORE TO BEAT", W / 2, H * 0.53, 16, GREY, 0.5, 0.5, k, "narrow");
     d.glowText(L.OVER, this.c.score.toLocaleString("en-US"), W / 2, H * 0.53 + 56, 60, WHITE, 0.5, 0.5, k, "title");
     d.text(L.OVER, m.name, W / 2, H * 0.53 + 116, 22, m.color, 0.5, 0.5, k, "ui");
+    if (this.c.ghost) d.text(L.OVER, "THEIR GHOST FLIES WITH YOU  -  RACE IT", W / 2, H * 0.53 + 150, 15, [170, 225, 255], 0.5, 0.5, k * (0.75 + 0.25 * Math.sin(this.t * 4)), "ui");
     const r = { x: W / 2 - 230, y: H * 0.72, w: 460, h: 84 };
     if (button(d, this.inp, L.OVER, r, "ACCEPT CHALLENGE", { primary: true, color: GOLD, size: 22, sub: "PICK YOUR SHIP" }, this.t) || this.inp.pressedConfirm()) {
       this.audio.play("ui_select");
@@ -934,7 +1020,7 @@ class ChallengeScene extends Scene {
     const r2 = { x: W / 2 - 140, y: r.y + 100, w: 280, h: 56 };
     if (button(d, this.inp, L.OVER, r2, "NOT NOW", { size: 16 }, this.t) || this.backPressed()) {
       this.audio.play("ui_back");
-      if (!save.data.prologue && save.data.stats.runs === 0) this.app.goto(new PlayScene(this.app, "prologue", "zero"));
+      if (save.data.stats.runs === 0) this.app.firstFlight();
       else this.app.goto(new TitleScene(this.app));
     }
   }
@@ -1000,6 +1086,7 @@ class ResultsScene extends Scene {
   reached: string;
   flightMsgs: string[] = [];
   unlocked: string[] = [];
+  prevBest = 0;
   constructor(app: App, public play: PlayScene) {
     super(app);
     const w = play.world;
@@ -1024,8 +1111,13 @@ class ResultsScene extends Scene {
         platform.event("mission_complete", { id: m.id });
       }
     if (pts && !app.params.bot) this.unlocked = save.addFlightPoints(pts);
+    if (play.mode === "xmas" && !app.params.bot && markXmasPlayed(today)) {
+      this.flightMsgs.push("CHRISTMAS EVENT: CANDY CANE LIVERY UNLOCKED FOR EVERY SHIP");
+      platform.event("event_reward", { id: XMAS_ID });
+    }
     if (this.unlocked.length) app.audio.play("voice_levelup");
     this.reached = w.result === "victory" ? "VICTORY" : w.director.label || "-";
+    this.prevBest = save.best(play.mode) ?? 0;
     this.rank = save.submit(play.mode, { score: w.score, ship: play.ship, reached: this.reached, date: todayKey() });
     const st = save.data.stats;
     st.kills += w.kills;
@@ -1047,14 +1139,20 @@ class ResultsScene extends Scene {
       this.medals = checkMedals({ w, mode: play.mode, ship: play.ship, challengeWon: play.target > 0 && w.score >= play.target }).map((m) => m.name);
     // a good run is the moment to ask for a vote
     this.askVote = !app.params.bot && (this.rank === 1 || w.result === "victory" || (play.target > 0 && w.score >= play.target) || w.bossesKilled >= 2);
-    platform.event("run_end", { mode: play.mode, score: w.score, result: w.result, time: Math.round(w.playTime) });
+    platform.event("run_end", {
+      mode: play.mode, score: w.score, result: w.result, time: Math.round(w.playTime), first: play.first, deaths: w.deaths,
+      bosses: w.bossesKilled, cause: w.lastHitBy, at: this.reached, ghost: !!play.ghost,
+    });
+    if (play.first) platform.funnel(7, "first_run_end");
   }
   async shareCard(): Promise<void> {
     const w = this.play.world;
     this.sharing = true;
     const title = "HELIX VANGUARD: WHITEOUT";
     const msg = `I scored ${w.score.toLocaleString("en-US")} in ${MODES[this.play.mode].name}. Can you beat me?`;
-    const params = { c: "1", mode: this.play.mode, score: String(w.score), ship: this.play.ship, day: todayKey() };
+    const params: Record<string, string> = { c: "1", mode: this.play.mode, score: String(w.score), ship: this.play.ship, day: todayKey() };
+    const g = this.play.rec.encode();
+    if (g) params.g = g; // the friend races this run's ghost
     try {
       const rank = this.globalRank ? `GLOBAL RANK #${this.globalRank}` : this.rank === 1 ? "NEW PERSONAL BEST" : "";
       const blob = await makeShareCard(this.app.scene, w, { mode: this.play.mode, ship: this.play.ship, reached: this.reached, victory: w.result === "victory", rank });
@@ -1156,7 +1254,15 @@ class ResultsScene extends Scene {
     }
     if (this.flightMsgs.length || this.unlocked.length || this.raidDmg > 0 || this.medals.length) by += 8;
     const bw = (W - 100) / 2;
-    if (button(d, this.inp, L.OVER, { x: 40, y: by, w: bw, h: 78 }, "PLAY AGAIN", { primary: true, color: ICE }, this.t) || this.inp.pressedConfirm()) {
+    // the "one more run" hook: how close this run came to the personal best
+    const gap = this.prevBest - w.score;
+    if (this.rank !== 1 && gap > 0 && this.prevBest > 0 && !this.play.target) {
+      const pct = Math.floor((w.score / this.prevBest) * 100);
+      d.glowText(L.OVER, `${gap.toLocaleString("en-US")} POINTS FROM YOUR BEST  (${pct}%)`, W / 2, by + 6, 15, [255, 200, 140], 0.5, 0.5, 0.85 + 0.15 * Math.sin(this.t * 4), "ui");
+      by += 26;
+    }
+    if (button(d, this.inp, L.OVER, { x: 40, y: by, w: bw, h: 78 }, "PLAY AGAIN", { primary: true, color: ICE, sub: "SAME MODE AND SHIP" }, this.t) || this.inp.pressedConfirm() || this.inp.hit("KeyR")) {
+      platform.event("retry", { mode: this.play.mode, after: Math.round(this.t) });
       this.audio.play("ui_select");
       this.app.start(this.play.mode, this.play.ship);
     }
@@ -1353,7 +1459,7 @@ const BOSS_THEME = (n: string): RGB => {
 };
 
 class LeaderboardScene extends Scene {
-  tabs = ["whiteout", "quick", "pantheon", "daily", "campaign", "survival", "bossrush"];
+  tabs = [...(xmasActive() ? ["xmas"] : []), "whiteout", "quick", "pantheon", "daily", "campaign", "survival", "bossrush"];
   tab: number;
   data: { entries: LbEntry[]; myRank: number | null } | null = null;
   loading = false;

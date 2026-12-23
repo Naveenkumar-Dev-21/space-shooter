@@ -35,6 +35,7 @@ export const MEDALS: Medal[] = [
   { id: "yule", name: "MERRY WHITEOUT", desc: "Defeat YULE STORM.", color: [255, 80, 90], test: (c) => beat(c, "YULE STORM") },
   { id: "zero_yule", name: "BLADE OF THE STORM", desc: "Defeat YULE STORM flying HELIX ZERO.", color: [255, 90, 110], test: (c) => c.ship === "zero" && beat(c, "YULE STORM") },
   { id: "xmas_s", name: "NICE LIST", desc: "S-grade Krampus, the Red Sleigh and YULE STORM.", color: [120, 255, 160], test: () => XMAS.every((n) => G()[n] === "S") },
+  { id: "xmas2026", name: "CHRISTMAS 2026", desc: "Defeat Krampus in the CHRISTMAS RAID (24-26 Dec 2026 only).", color: [255, 90, 100], test: (c) => c.mode === "xmas" && beat(c, "KRAMPUS") },
   { id: "pantheon", name: "GODSLAYER", desc: "Defeat all six gods of PANTHEON.", color: [255, 215, 110], test: () => GODS.every((n) => G()[n]) },
   { id: "bosses10", name: "BOSS HUNTER", desc: "Defeat 10 bosses in total.", color: [255, 150, 90], test: () => save.data.stats.bosses >= 10 },
   { id: "all_bosses", name: "THE GALLERY", desc: "Defeat every one of the 19 bosses.", color: [255, 215, 110], test: () => ALL_BOSSES.every((n) => G()[n]) },

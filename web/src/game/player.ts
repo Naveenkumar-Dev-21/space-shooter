@@ -415,9 +415,10 @@ export class Player {
     w.haptic("heavy");
   }
 
-  damage(amount: number): boolean {
+  damage(amount: number, cause = "blast"): boolean {
     if (!this.vulnerable) return false;
     const w = this.world;
+    w.lastHitBy = cause;
     amount *= w.diff[0];
     const total = amount;
     this.noDamageT = 0;

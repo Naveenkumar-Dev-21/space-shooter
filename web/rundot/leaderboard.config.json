@@ -29,6 +29,9 @@
     },
     "raid": {
       "displayName": "Community Boss (weekly damage)"
+    },
+    "xmas": {
+      "displayName": "Christmas Raid"
     }
   },
   "periods": {

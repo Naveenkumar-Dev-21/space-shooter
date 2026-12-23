@@ -157,6 +157,10 @@ export const MODES: Record<string, ModeCfg> = {
     key: "quick", name: "QUICK STORM", color: [120, 230, 255], icon: "ui/powerups/bolt_gold",
     desc: "About three minutes: one blizzard wave, one random boss, one score. Perfect for a quick try.",
   },
+  xmas: {
+    key: "xmas", name: "CHRISTMAS RAID", color: [255, 90, 100], icon: "gift_red",
+    desc: "Christmas event, 24-26 Dec only. Gifts rain down, the Red Sleigh and Krampus attack. Fly it once for the CANDY CANE livery.",
+  },
   campaign: {
     key: "campaign", name: "CAMPAIGN", color: CYAN, icon: "bosses/spaceShips_005",
     desc: "Four sectors, twelve waves and eight transforming bosses.",

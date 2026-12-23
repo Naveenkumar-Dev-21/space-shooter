@@ -28,10 +28,10 @@ let shareParams: Record<string, string> | null = null;
 function params(): Params {
   const q = new URLSearchParams(location.search);
   // a friend's challenge: from the RUN share link, or ?challenge=SCORE&cmode=MODE&cship=SHIP when testing locally
-  const sp = shareParams ?? (q.has("challenge") ? { c: "1", score: q.get("challenge") ?? "0", mode: q.get("cmode") ?? "quick", ship: q.get("cship") ?? "vanguard", day: "" } : null);
+  const sp = shareParams ?? (q.has("challenge") ? { c: "1", score: q.get("challenge") ?? "0", mode: q.get("cmode") ?? "quick", ship: q.get("cship") ?? "vanguard", day: "", g: q.get("ghost") ?? "" } : null);
   const score = Number(sp?.score ?? 0);
   return {
-    challenge: sp && score > 0 ? { score, mode: sp.mode ?? "whiteout", ship: sp.ship ?? "vanguard", day: sp.day ?? "" } : null,
+    challenge: sp && score > 0 ? { score, mode: sp.mode ?? "whiteout", ship: sp.ship ?? "vanguard", day: sp.day ?? "", ghost: sp.g || undefined } : null,
     bot: q.has("bot"),
     god: q.has("god"),
     mode: q.get("mode"),

@@ -175,6 +175,12 @@ export class Draw {
     if (im.flipX) im.setFlipX(false);
     return im;
   }
+  /** An icon (atlas frame, generated texture or painted art) scaled so its longest side is `box` pixels. */
+  fitImg(l: L, frame: string, x: number, y: number, box: number, alpha = 1): Img {
+    const im = this.img(l, frame, x, y, 1, 0, alpha);
+    im.setScale(im.scaleX * (box / Math.max(im.displayWidth, im.displayHeight, 1)));
+    return im;
+  }
   /** Solid-colour silhouette of a sprite (hit flash). */
   flash(l: L, frame: string, x: number, y: number, scale = 1, rot = 0, alpha = 1, color = 0xffffff, tex = ATLAS,
     sx?: number, sy?: number, flip = false): Img {

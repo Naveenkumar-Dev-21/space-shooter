@@ -16,6 +16,17 @@ Body: It's my entry for RUN.world's Snow Surprise jam. Drag to fly (it fires aut
 **Discord / WhatsApp**
 Made a game for a jam! 3-minute mode, painted bosses, Krampus on a sleigh. If you have a minute: (play link) and a vote helps a lot when voting opens: (vote link)
 
+## Christmas event posts (24-26 Dec only)
+
+**X / Threads (24 Dec)**
+Christmas event is live in HELIX VANGUARD (Snow Surprise jam on RUN.world): gifts rain from the sky, the Red Sleigh and Krampus attack, and flying it once unlocks a CANDY CANE paint job for every ship. Ends 26 Dec. https://w.run/livelybear445/helix-vanguard
+
+**Ghost races (any day)**
+New: when you share your run, your friend races your ghost, a see-through copy of your ship flying your exact path, with an AHEAD / BEHIND counter. Send one and see if they keep up: https://w.run/livelybear445/helix-vanguard
+
+**Discord / WhatsApp**
+Christmas special in my jam game, only until the 26th: a 4-minute raid against the Red Sleigh and Krampus, plus a candy-cane ship paint. Play: (play link). Votes help a lot: (vote link)
+
 ## Devlog: "Building HELIX VANGUARD: WHITEOUT"
 
 HELIX VANGUARD started as a desktop shoot-'em-up and became a portrait, touch-first Phaser game for the Snow Surprise jam.

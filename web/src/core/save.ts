@@ -39,6 +39,7 @@ export interface SaveData {
   medals: Record<string, string>; // achievement id -> date earned
   lang: string; // "" = auto
   lefty: boolean;
+  events: Record<string, string>; // limited-time event id -> date first played
   tutorial: boolean;
   prologue: boolean; // first-launch HELIX ZERO prologue seen
   lastShip: string;
@@ -63,6 +64,7 @@ export function defaultSave(): SaveData {
     medals: {},
     lang: "",
     lefty: false,
+    events: {},
     tutorial: false,
     prologue: false,
     lastShip: "vanguard",

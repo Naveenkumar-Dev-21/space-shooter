@@ -122,7 +122,7 @@ const HIDE_WITH: [string, string][] = [
 ];
 
 /** Art that can arrive after the title screen (bosses, titans, boss-death shockwaves): about 3.5 MB. */
-const LATE = (id: string) => id.startsWith("boss_") || id.startsWith("titan_") || id.startsWith("sonic_");
+const LATE = (id: string) => id.startsWith("boss_") || id.startsWith("titan_") || id.startsWith("sonic_") || id.endsWith("_candy");
 /** "boot": what the title screen and the first wave need. "late": the rest, streamed in afterwards. */
 export function loadAIArt(scene: Phaser.Scene, phase: "boot" | "late" = "boot"): number {
   let n = 0;
@@ -184,11 +184,13 @@ export interface Livery {
   key: string;
   name: string;
   days: number; // distinct days flown needed
+  event?: string; // or: earned by playing this limited-time event (see game/event.ts)
 }
 export const LIVERIES: Livery[] = [
   { key: "default", name: "STANDARD", days: 0 },
   { key: "frost", name: "FROSTBITE", days: 3 },
   { key: "gold", name: "AURUM", days: 7 },
+  { key: "candy", name: "CANDY CANE", days: 0, event: "xmas2026" },
 ];
 const SHIP_ART: Record<string, [string, string, number]> = {
   vanguard: ["player/playerShip1_blue", "player_vanguard", 1.25],

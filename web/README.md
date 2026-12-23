@@ -113,6 +113,14 @@ Shields do **not** regenerate on their own. Refill them with **shield cells** fr
   - a first-run tutorial
 - **Settings and accessibility:** screen shake FULL / REDUCED / OFF, reduced flash, high-visibility enemy bullets (one bright hue on a dark backing, for colour-blind players), and QUALITY AUTO / HIGH / LOW (AUTO halves particles and snow when a phone can't hold the frame rate).
 
+## Christmas event, ghost races and first run (1.4)
+
+- **CHRISTMAS RAID** (24-26 Dec 2026, local time; add `?xmas=1` to test any day): gifts rain down, then the Red Sleigh and Krampus. One run unlocks the CANDY CANE livery for every ship, and beating Krampus earns the CHRISTMAS 2026 medal. Code: `src/game/event.ts`.
+- **Ghost races**: a shared run carries its flight path and score curve (`src/game/ghost.ts`, about 1 KB for 3 minutes). The friend sees a see-through FRIEND ship and an AHEAD / BEHIND counter.
+- **First run**: new players skip the menus and the scripted prologue and start a real QUICK STORM run with tips, and Overdrive filled at 14 seconds.
+- **Retry hook**: the results screen shows how far the run was from the personal best; R or PLAY AGAIN restarts at once.
+- **Analytics**: `run_time` milestones (10/30/60/120/180 s), `player_death` with the cause, `run_quit` (restart, menu, app hidden), a richer `run_end`, `retry`, and first-run funnel steps 3-7.
+
 ## Run locally
 ```bash
 npm install
