@@ -1,11 +1,11 @@
 // Boot: fonts -> loading screen -> atlas/sfx -> game. Music and extra backgrounds stream in afterwards.
-import { loadAIArt, installAIArt, applyLiveries } from "./game/aiart";
+import { loadAIArt, installAIArt, applyLiveries, reapplyRage } from "./game/aiart";
 import { loadBossVoices } from "./core/audio";
 import { refreshLang } from "./core/i18n";
 import Phaser from "phaser";
 import "./style.css";
 import { W, setHeight, H } from "./core/config";
-import { makeBaseTextures, makeFonts } from "./core/draw";
+import { makeBaseTextures, makeFonts, SKINS } from "./core/draw";
 import { sfxFiles, MUSIC } from "./core/audio";
 import { platform } from "./core/platform";
 import { save } from "./core/save";
@@ -103,6 +103,7 @@ class MainScene extends Phaser.Scene {
     (window as unknown as { __app: App }).__app = this.app;
     (window as unknown as { __save: typeof save; __lang: () => void }).__save = save; // test/debug probe
     (window as unknown as { __lang: () => void }).__lang = refreshLang;
+    (window as unknown as { __skins: typeof SKINS }).__skins = SKINS; // test/debug probe
     // test/debug probe (used by the automated browser tests)
     (window as unknown as { __probe: () => unknown }).__probe = () => {
       const a = this.app as App;
@@ -123,10 +124,24 @@ class MainScene extends Phaser.Scene {
     for (const b of BG) if (!this.textures.exists("bg_" + b)) this.load.image("bg_" + b, `assets/bg/${b}.jpg`);
     for (const m of Object.values(MUSIC)) if (m !== MUSIC.title && !this.cache.audio.exists("music_" + m)) this.load.audio("music_" + m, `assets/audio/music/${m}.mp3`);
     loadBossVoices(this);
-    // once the late art is in, point the skins at it (bosses, titans, shockwaves)
-    this.load.once("complete", () => {
+    // point the skins at each painting as soon as it arrives (bosses, titans, shockwaves), not only after the
+    // whole queue (music included) is done: otherwise early bosses are drawn with the old procedural art
+    let pending = false;
+    const reinstall = () => {
+      pending = false;
       installAIArt(this);
       applyLiveries(this, save.data.livery);
+      reapplyRage(this);
+    };
+    const onFile = (key: string) => {
+      if (!key.startsWith("ai_") || pending) return;
+      pending = true;
+      this.time.delayedCall(0, reinstall);
+    };
+    this.load.on("filecomplete", onFile);
+    this.load.once("complete", () => {
+      this.load.off("filecomplete", onFile);
+      reinstall();
     });
     this.load.start();
   }

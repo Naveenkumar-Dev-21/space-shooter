@@ -234,6 +234,12 @@ export function setRage(scene: Phaser.Scene, frame: string): boolean {
   SKINS.set(frame, { ...sk, tex: id, k: (sk.k * Math.max(a.width, a.height)) / Math.max(b.width, b.height) });
   return true;
 }
+/** After a reinstall, put any boss that is in its final phase back into its enraged paint. */
+export function reapplyRage(scene: Phaser.Scene): void {
+  const frames = [...rageBackup.keys()];
+  rageBackup.clear();
+  for (const f of frames) setRage(scene, f);
+}
 /** Put every boss back in its normal paint (new fight, boss defeated, new run). */
 export function clearRage(): void {
   for (const [f, sk] of rageBackup) SKINS.set(f, sk);
